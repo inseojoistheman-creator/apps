@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#17130F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="하루 필름">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>하루 필름</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&family=DM+Mono:wght@500&display=swap">
+<style>
+/* Layout: 암실의 필름 상자. 찍기 화면은 세로 프레임 하나와 커다란 녹화 버튼, 필름함은 달력과 필름 칸(썸네일)으로 날마다 쌓인다. 영상은 기기에 남기지 않고 내 구글 드라이브 "하루 필름" 폴더로 바로 올라간다. */
+:root{
+  --bg:#F2EEE8; --card:#FFFDF9; --sunk:#E7E1D8; --line:#D9D1C5; --ink:#1E1914; --mute:#6A6055; --faint:#9A8F82;
+  --amber:#C9711C; --amber-soft:#F6E2CC; --on-amber:#FFFFFF; --rec:#D2362D; --ok:#2F8A5B; --ok-soft:#DAEFE2;
+  --dark:#17130F; --on-dark:#F4EEE6; --dark-dim:#A89D90; --dark-2:#241E18;
+  --f-head:"Gowun Batang","AppleMyungjo",serif; --f-body:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif; --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#100D0A; --card:#1A1612; --sunk:#241F1A; --line:#342C25; --ink:#F1EAE1; --mute:#AEA295; --faint:#776C61;
+  --amber:#F0A04B; --amber-soft:#3A2814; --on-amber:#1A0F05; --rec:#F0574D; --ok:#69C996; --ok-soft:#163324;
+  --dark:#0A0806; --on-dark:#F4EEE6; --dark-dim:#9A8F82; --dark-2:#1B1612; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#100D0A; --card:#1A1612; --sunk:#241F1A; --line:#342C25; --ink:#F1EAE1; --mute:#AEA295; --faint:#776C61;
+  --amber:#F0A04B; --amber-soft:#3A2814; --on-amber:#1A0F05; --rec:#F0574D; --ok:#69C996; --ok-soft:#163324;
+  --dark:#0A0806; --on-dark:#F4EEE6; --dark-dim:#9A8F82; --dark-2:#1B1612; color-scheme:dark }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.3;text-wrap:balance}
+h2{font-family:var(--f-head);font-size:20px}
+[hidden]{display:none!important}
+.wrap{max-width:1000px;margin:0 auto;padding-block:14px calc(88px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.brand{font-family:var(--f-head);font-size:22px}
+.pill{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.pill.on i{background:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.lbl{font-size:12px;letter-spacing:.05em;color:var(--mute);font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.help{font-size:13.5px;color:var(--mute);margin:0}
+.help b{color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;font-weight:500}
+.btn.pri{background:var(--amber);border-color:var(--amber);color:var(--on-amber);font-weight:700}
+.btn.ghost{background:transparent}
+.btn.wide{width:100%}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13.5px;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.txt{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;color:inherit}
+textarea.txt{resize:vertical;min-height:70px}
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fld label{font-size:12.5px;font-weight:700;color:var(--mute)}
+.page{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.page>.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (max-width:820px){.page{grid-template-columns:1fr}}
+/* 촬영 */
+.stage{background:var(--dark);border-radius:20px;overflow:hidden;position:relative;aspect-ratio:3/4;max-height:72vh;width:100%;margin:0 auto;display:flex;align-items:center;justify-content:center}
+@media (min-width:821px){.stage{aspect-ratio:4/3}}
+.stage video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.stage video.mirror{transform:scaleX(-1)}
+.stage .ov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:14px;pointer-events:none}
+.stage .tc{align-self:flex-start;background:rgba(0,0,0,.5);color:#fff;font-family:var(--f-mono);font-size:15px;border-radius:999px;padding:4px 12px;display:flex;align-items:center;gap:8px}
+.stage .tc i{width:9px;height:9px;border-radius:50%;background:var(--rec);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+.stage .q{align-self:stretch;background:rgba(0,0,0,.45);color:#fff;border-radius:12px;padding:10px 14px;font-family:var(--f-head);font-size:16px;text-align:center}
+.stage .empty{color:var(--dark-dim);text-align:center;padding:24px;font-size:14px}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:14px}
+.recbtn{width:76px;height:76px;border-radius:50%;border:4px solid var(--ink);background:transparent;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.recbtn i{display:block;width:56px;height:56px;border-radius:50%;background:var(--rec);transition:all .2s}
+.recbtn.on i{width:28px;height:28px;border-radius:7px}
+@media (prefers-reduced-motion:reduce){.recbtn i,.stage .tc i{transition:none;animation:none}}
+.side{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--card);padding:0;font-size:12px}
+.qs{display:flex;gap:6px;flex-wrap:wrap}
+.moods{display:flex;gap:6px;flex-wrap:wrap}
+.prog{height:10px;border-radius:99px;background:var(--sunk);overflow:hidden;margin:10px 0 6px}
+.prog i{display:block;height:100%;background:var(--amber);border-radius:inherit;transition:width .3s}
+.pend{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pend:last-child{border-bottom:0}
+.pend .t{flex:1;min-width:0}
+.pend small{display:block;color:var(--mute);font-size:12px}
+/* 필름함 */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats div{background:var(--sunk);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--mute)}
+.stats b{display:block;font-family:var(--f-mono);font-size:19px;color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .h{font-size:11px;color:var(--faint);text-align:center}
+.cal button{aspect-ratio:1;border:0;border-radius:8px;background:var(--sunk);font-size:12px;color:var(--faint);padding:0;position:relative;font-family:var(--f-mono)}
+.cal button.has{background:var(--amber);color:var(--on-amber);font-weight:700}
+.cal button.td{outline:2px solid var(--ink);outline-offset:-2px}
+.cal button.sel{outline:3px solid var(--rec);outline-offset:-3px}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.frame{border:0;background:var(--dark);border-radius:12px;overflow:hidden;padding:0;text-align:left;color:var(--on-dark);display:flex;flex-direction:column}
+.frame .th{aspect-ratio:4/5;background:var(--dark-2) center/cover no-repeat;position:relative;display:flex;align-items:flex-end;justify-content:flex-end}
+.frame .th span{background:rgba(0,0,0,.6);font-family:var(--f-mono);font-size:11.5px;border-radius:6px;padding:1px 6px;margin:6px}
+.frame .th em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--dark-dim);font-size:12px}
+.frame .meta{padding:8px 10px 10px}
+.frame .meta b{display:block;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frame .meta small{color:var(--dark-dim);font-size:11.5px;font-family:var(--f-mono)}
+.memory{background:var(--amber-soft);border:1.5px solid var(--amber);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+/* 설정 */
+.steps{margin:0;padding-left:20px}
+.steps li{margin-bottom:10px;font-size:14.5px}
+.steps li small{display:block;color:var(--mute);font-size:13px}
+code.copy{display:flex;gap:8px;align-items:center;background:var(--sunk);border-radius:10px;padding:8px 10px;font-family:var(--f-mono);font-size:12.5px;word-break:break-all;margin-top:6px}
+code.copy span{flex:1;min-width:0}
+/* 탭, 대화상자 */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));display:flex;justify-content:center;gap:4px}
+nav.tabs button{flex:1;max-width:150px;border:0;background:none;border-radius:10px;padding:9px 0;font-size:13.5px;color:var(--mute)}
+nav.tabs button.on{color:var(--amber);font-weight:700}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(10,7,4,.7);display:flex;align-items:center;justify-content:center;padding:12px max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.dialog{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;max-width:640px;width:100%;max-height:92vh;overflow:auto}
+.dialog h3{font-family:var(--f-head);font-size:20px;margin-bottom:4px}
+.dialog video{width:100%;max-height:62vh;border-radius:12px;background:#000;display:block;margin:10px 0}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13.5px;z-index:90;max-width:calc(100% - 32px);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span class="brand">하루 필름</span><button class="pill" id="gPill"><i></i><span>구글 연결 필요</span></button></header>
+  <main id="view"></main>
+</div>
+<nav class="tabs" id="tabs"><button data-v="shoot" class="on">찍기</button><button data-v="box">필름함</button><button data-v="set">설정</button></nav>
+<div id="ovl"></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+/* ================= 하루 필름 ================= */
+const KEY='haru-film-v1';
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const addD=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return ymd(d);};
+const today=()=>ymd(Date.now());
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60);};
+const mb=b=>b>=1e9?(b/1e9).toFixed(1)+'GB':(b/1e6).toFixed(b<1e7?1:0)+'MB';
+let toastT;function toast(m,ms=3000){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,ms);}
+function dialog(html,bind,onClose){$('ovl').innerHTML=`<div class="overlay"><div class="dialog" role="dialog" aria-modal="true">${html}</div></div>`;const ov=$('ovl').firstChild;ov._c=onClose;ov.onclick=e=>{if(e.target===ov||e.target.hasAttribute('data-close'))closeDialog();};bind&&bind(ov);}
+function closeDialog(){const ov=$('ovl').firstChild;if(ov&&ov._c)try{ov._c();}catch(e){}$('ovl').innerHTML='';}
+function armed(btn,label,fn){if(btn.dataset.arm){fn();return;}btn.dataset.arm=1;const old=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.isConnected){delete btn.dataset.arm;btn.textContent=old;}},3000);}
+
+const QUESTIONS=['오늘 가장 기억에 남는 장면은?','오늘 감사한 것 세 가지','오늘 배운 것 하나','오늘 힘들었던 것, 그리고 그걸 어떻게 버텼나','하나님께 오늘 하고 싶은 말','1년 뒤의 나에게 한마디','오늘 공부는 어땠나, 내일은 무엇을 바꿀까','오늘 나를 웃게 한 사람','지금 내 마음의 날씨는?','오늘 내가 잘한 일 하나'];
+const MOODS=['맑음','구름','비','번개','무지개'];
+const QUAL={low:{t:'가볍게',bps:800000,w:960,h:540,d:'1분 약 6MB'},mid:{t:'보통',bps:1500000,w:1280,h:720,d:'1분 약 11MB'},high:{t:'선명하게',bps:3500000,w:1920,h:1080,d:'1분 약 26MB'}};
+
+/* ---------- 설정 저장 (이 기기) ---------- */
+let CFG={clientId:'',qual:'mid'};
+try{Object.assign(CFG,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+function saveCfg(){try{localStorage.setItem(KEY,JSON.stringify(CFG));}catch(e){}}
+const REDIRECT=location.origin+location.pathname.replace(/index\.html$/,'');
+
+/* ---------- 구글 로그인 (토큰은 이 탭에만) ---------- */
+let TOKEN=null,TEXP=0;
+try{const t=JSON.parse(sessionStorage.getItem(KEY+':tok')||'null');if(t&&t.exp>Date.now()+60000){TOKEN=t.tok;TEXP=t.exp;}}catch(e){}
+(function readHash(){if(!location.hash.includes('access_token'))return;const h=new URLSearchParams(location.hash.slice(1));const st=sessionStorage.getItem(KEY+':state');
+  if(h.get('state')&&h.get('state')===st){TOKEN=h.get('access_token');TEXP=Date.now()+(+h.get('expires_in')||3600)*1000;try{sessionStorage.setItem(KEY+':tok',JSON.stringify({tok:TOKEN,exp:TEXP}));}catch(e){}}
+  history.replaceState(null,'',location.pathname+location.search);})();
+if(location.hash.includes('error=')){history.replaceState(null,'',location.pathname);setTimeout(()=>toast('구글 연결을 취소했거나 거절됐다'),300);}
+const authed=()=>TOKEN&&TEXP>Date.now()+30000;
+async function login(){if(!CFG.clientId){go('set');toast('먼저 설정에서 클라이언트 ID를 넣는다');return;}
+  await savePendingNow();const st=uid();try{sessionStorage.setItem(KEY+':state',st);}catch(e){}
+  const p=new URLSearchParams({client_id:CFG.clientId,redirect_uri:REDIRECT,response_type:'token',scope:'https://www.googleapis.com/auth/drive.file',include_granted_scopes:'true',state:st,prompt:'select_account'});
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+p;}
+function logout(){TOKEN=null;TEXP=0;try{sessionStorage.removeItem(KEY+':tok');}catch(e){}FILES=null;render();}
+function updPill(){const p=$('gPill');p.classList.toggle('on',!!authed());p.lastChild.textContent=authed()?'드라이브 연결됨':'구글 연결';}
+$('gPill').onclick=()=>authed()?go('box'):login();
+
+/* ---------- 드라이브 ---------- */
+class AuthErr extends Error{}
+async function api(path,opt={}){if(!authed())throw new AuthErr('로그인 필요');const r=await fetch('https://www.googleapis.com/'+path,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+TOKEN},opt.headers||{})}));
+  if(r.status===401){TOKEN=null;updPill();throw new AuthErr('연결이 끝났다');}if(!r.ok){let m='';try{m=(await r.json()).error.message;}catch(e){}throw new Error(m||('오류 '+r.status));}return r;}
+let FOLDER=null;
+async function folder(){if(FOLDER)return FOLDER;
+  const q=encodeURIComponent("mimeType='application/vnd.google-apps.folder' and appProperties has { key='haruFolder' and value='1' } and trashed=false");
+  const r=await (await api(`drive/v3/files?q=${q}&fields=files(id)&spaces=drive`)).json();
+  if(r.files?.length)return FOLDER=r.files[0].id;
+  const c=await (await api('drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'하루 필름 · 영상 일기',mimeType:'application/vnd.google-apps.folder',appProperties:{haruFolder:'1'}})})).json();
+  return FOLDER=c.id;}
+function uploadBlob(rec,onProg){return new Promise(async(res,rej)=>{try{
+  const parent=await folder();const ext=rec.mime.includes('mp4')?'mp4':'webm';
+  const meta={name:`${rec.date} ${rec.title||'하루'}.${ext}`,parents:[parent],mimeType:rec.mime.split(';')[0],description:rec.memo||'',appProperties:{haru:'1',date:rec.date,title:(rec.title||'').slice(0,100),mood:rec.mood||'',dur:String(rec.dur||0)}};
+  const init=await api('upload/drive/v3/files?uploadType=resumable&fields=id',{method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':meta.mimeType,'X-Upload-Content-Length':String(rec.blob.size)},body:JSON.stringify(meta)});
+  const loc=init.headers.get('Location');if(!loc)throw new Error('업로드 주소를 받지 못했다');
+  const x=new XMLHttpRequest();x.open('PUT',loc);x.setRequestHeader('Content-Type',meta.mimeType);
+  x.upload.onprogress=e=>{if(e.lengthComputable)onProg(e.loaded/e.total);};
+  x.onload=()=>{if(x.status>=200&&x.status<300)res(JSON.parse(x.responseText||'{}'));else if(x.status===401){TOKEN=null;rej(new AuthErr('연결이 끝났다'));}else rej(new Error('업로드 실패 '+x.status));};
+  x.onerror=()=>rej(new Error('인터넷 연결을 확인한다'));x.send(rec.blob);
+ }catch(e){rej(e);}});}
+let FILES=null,QUOTA=null,LOADING=false;
+async function loadFiles(force){if(!authed()||LOADING||(FILES&&!force))return;LOADING=true;
+  try{const q=encodeURIComponent("appProperties has { key='haru' and value='1' } and trashed=false");let all=[],tok='';
+    do{const r=await (await api(`drive/v3/files?q=${q}&pageSize=1000&spaces=drive&fields=nextPageToken,files(id,name,size,createdTime,description,appProperties,thumbnailLink,videoMediaMetadata(durationMillis))${tok?'&pageToken='+tok:''}`)).json();all=all.concat(r.files||[]);tok=r.nextPageToken||'';}while(tok);
+    FILES=all.map(f=>({id:f.id,date:f.appProperties?.date||ymd(f.createdTime),title:f.appProperties?.title||'',mood:f.appProperties?.mood||'',dur:+(f.appProperties?.dur||0)||Math.round((f.videoMediaMetadata?.durationMillis||0)/1000),size:+f.size||0,memo:f.description||'',thumb:f.thumbnailLink||'',t:Date.parse(f.createdTime)})).sort((a,b)=>b.date.localeCompare(a.date)||b.t-a.t);
+    try{QUOTA=(await (await api('drive/v3/about?fields=storageQuota')).json()).storageQuota;}catch(e){QUOTA=null;}
+  }catch(e){if(!(e instanceof AuthErr))toast('필름을 불러오지 못했다: '+e.message);}
+  LOADING=false;render();}
+
+/* ---------- 업로드 대기열 (올라갈 때까지만 잠깐 보관) ---------- */
+let IDB=null;
+function idb(){if(IDB)return Promise.resolve(IDB);return new Promise((res,rej)=>{const r=indexedDB.open('haru-film',1);r.onupgradeneeded=()=>r.result.createObjectStore('pend',{keyPath:'id'});r.onsuccess=()=>{IDB=r.result;res(IDB);};r.onerror=()=>rej(r.error);});}
+const tx=(mode,fn)=>idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('pend',mode);const out=fn(t.objectStore('pend'));t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error);}));
+const pendAll=()=>tx('readonly',s=>s.getAll()).catch(()=>[]);
+const pendPut=o=>tx('readwrite',s=>s.put(o));
+const pendDel=id=>tx('readwrite',s=>s.delete(id)).catch(()=>{});
+let PEND=[],UPL=null;
+async function refreshPend(){PEND=(await pendAll())||[];}
+async function savePendingNow(){if(DRAFT&&DRAFT.blob){collectDraft();await pendPut(Object.assign({},DRAFT,{id:DRAFT.id||uid()})).catch(()=>{});}}
+async function uploadPending(id){if(UPL)return;const rec=PEND.find(p=>p.id===id);if(!rec)return;
+  if(!authed()){toast('구글에 먼저 연결한다. 영상은 그대로 기다린다');login();return;}
+  UPL={id,p:0};render();
+  try{await uploadBlob(rec,p=>{UPL.p=p;const b=$('up_'+id);if(b)b.style.width=(p*100)+'%';const l=$('upl_'+id);if(l)l.textContent=Math.round(p*100)+'%';});
+    await pendDel(id);UPL=null;await refreshPend();FILES=null;toast('드라이브에 올렸다. 이 기기에는 남지 않는다');loadFiles(true);render();}
+  catch(e){UPL=null;render();if(e instanceof AuthErr){toast('구글 연결이 끝났다. 다시 연결하면 이어서 올린다');}else toast('올리지 못했다: '+e.message+' · 대기열에 남겨 둔다',4500);}}
+
+/* ---------- 촬영 ---------- */
+let STREAM=null,MR=null,CHUNKS=[],T0=0,TI=null,DRAFT=null,QI=Math.floor(Math.random()*QUESTIONS.length),FACE='user',WL=null;
+function pickMime(){const c=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];for(const m of c)try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;}catch(e){}return '';}
+async function camOn(){if(!navigator.mediaDevices?.getUserMedia){toast('이 브라우저는 카메라를 쓸 수 없다. Safari나 Chrome으로 연다');return;}
+  camOff();const q=QUAL[CFG.qual]||QUAL.mid;
+  try{STREAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:FACE,width:{ideal:q.w},height:{ideal:q.h}},audio:{echoCancellation:true,noiseSuppression:true}});}
+  catch(e){toast(e.name==='NotAllowedError'?'카메라·마이크 권한이 필요하다. 브라우저 설정에서 허용한다':'카메라를 켜지 못했다',4500);STREAM=null;}
+  render();}
+function camOff(){if(STREAM){STREAM.getTracks().forEach(t=>t.stop());STREAM=null;}}
+async function wake(on){try{if(on&&'wakeLock' in navigator&&!WL)WL=await navigator.wakeLock.request('screen');else if(!on&&WL){await WL.release();WL=null;}}catch(e){WL=null;}}
+function recStart(){if(!STREAM)return;const mime=pickMime();const q=QUAL[CFG.qual]||QUAL.mid;CHUNKS=[];
+  try{MR=new MediaRecorder(STREAM,Object.assign({videoBitsPerSecond:q.bps,audioBitsPerSecond:96000},mime?{mimeType:mime}:{}));}catch(e){MR=new MediaRecorder(STREAM);}
+  MR.ondataavailable=e=>{if(e.data&&e.data.size)CHUNKS.push(e.data);};
+  MR.onstop=()=>{const type=(MR.mimeType||mime||'video/mp4');const blob=new Blob(CHUNKS,{type});CHUNKS=[];const dur=Math.round((Date.now()-T0)/1000);MR=null;clearInterval(TI);wake(false);camOff();
+    DRAFT={id:uid(),blob,mime:type,dur,date:today(),title:'',mood:'',memo:'',q:QUESTIONS[QI]};render();};
+  MR.start(1000);T0=Date.now();wake(true);render();
+  TI=setInterval(()=>{const s=(Date.now()-T0)/1000;const e=$('tc');if(e)e.textContent=mmss(s);const z=$('sz');if(z){const by=CHUNKS.reduce((a,c)=>a+c.size,0);z.textContent='지금 '+mb(by);}},500);}
+function recStop(){if(MR&&MR.state!=='inactive')MR.stop();}
+function collectDraft(){if(!DRAFT)return;const g=id=>$(id)?.value;if($('dT'))DRAFT.title=g('dT').trim();if($('dM'))DRAFT.memo=g('dM').trim();if($('dD'))DRAFT.date=g('dD')||today();}
+
+/* ---------- 화면 ---------- */
+let VIEW='shoot',CALM=null,SEL=null;
+function go(v){if(VIEW==='shoot'&&v!=='shoot'&&!(MR&&MR.state==='recording'))camOff();VIEW=v;render();window.scrollTo(0,0);}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{if(MR&&MR.state==='recording'){toast('녹화를 먼저 멈춘다');return;}go(b.dataset.v);});
+function render(){updPill();const v=$('view');({shoot:rShoot,box:rBox,set:rSet})[VIEW](v);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));}
+
+function rShoot(v){const rec=MR&&MR.state==='recording';const q=QUAL[CFG.qual]||QUAL.mid;
+  if(!CFG.clientId){v.innerHTML=`<section class="card" style="max-width:640px;margin:0 auto"><h2>처음 한 번만 준비</h2><p class="help" style="margin:8px 0 14px">하루 필름은 영상을 맥이나 아이폰에 쌓지 않고 <b>내 구글 드라이브</b>로 바로 올린다. 그러려면 구글에 "이 앱이 내 드라이브에 파일을 올려도 된다"는 열쇠(클라이언트 ID)를 한 번 만들어야 한다. 10분 정도 걸린다.</p><button class="btn pri wide" id="toSet">준비하러 가기</button></section>`;$('toSet').onclick=()=>go('set');return;}
+  if(DRAFT){const d=DRAFT;v.innerHTML=`<div class="page"><div class="col"><div class="stage"><video id="pv" playsinline controls></video></div></div><div class="col">
+    <section class="card"><div class="lbl"><span>방금 찍은 하루</span><span>${mmss(d.dur)} · ${mb(d.blob.size)}</span></div>
+     <div class="fld"><label for="dT">제목</label><input class="txt" id="dT" maxlength="60" placeholder="예: 모의고사 끝난 날" value="${esc(d.title)}"></div>
+     <div class="fld"><label>마음의 날씨</label><div class="moods">${MOODS.map(m=>`<button class="chip ${d.mood===m?'on':''}" data-mood="${m}">${m}</button>`).join('')}</div></div>
+     <div class="fld"><label for="dM">한 줄 메모 (나중에 찾기 쉽게)</label><textarea class="txt" id="dM" rows="2" placeholder="예: ${esc(d.q)}">${esc(d.memo)}</textarea></div>
+     <div class="fld"><label for="dD">날짜</label><input class="txt" id="dD" type="date" value="${esc(d.date)}"></div>
+     <button class="btn pri wide" id="dUp" style="padding:13px">드라이브에 올리기</button>
+     <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="dRe">지우고 다시 찍기</button></div>
+     <p class="help" style="margin-top:10px">올리면 이 기기에서는 지워진다. 인터넷이 끊겨도 영상은 대기열에 남아 있다가 다시 올릴 수 있다.</p></section></div></div>`;
+    const pv=$('pv');pv.src=URL.createObjectURL(d.blob);
+    v.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{collectDraft();d.mood=d.mood===b.dataset.mood?'':b.dataset.mood;v.querySelectorAll('[data-mood]').forEach(x=>x.classList.toggle('on',x.dataset.mood===d.mood));});
+    $('dRe').onclick=e=>armed(e.target,'정말 지운다',()=>{URL.revokeObjectURL(pv.src);DRAFT=null;camOn();});
+    $('dUp').onclick=async()=>{collectDraft();const r=Object.assign({},DRAFT);URL.revokeObjectURL(pv.src);DRAFT=null;await pendPut(r).catch(()=>{});await refreshPend();render();uploadPending(r.id);};
+    return;}
+  v.innerHTML=`<div class="page"><div class="col">
+   <div class="stage">${STREAM?`<video id="cam" class="${FACE==='user'?'mirror':''}" playsinline muted autoplay></video>`:`<div class="empty">카메라가 꺼져 있다<br><button class="btn pri" id="camOn" style="margin-top:12px">카메라 켜기</button></div>`}
+    ${STREAM?`<div class="ov">${rec?`<span class="tc"><i></i><b id="tc">0:00</b></span>`:'<span></span>'}<div class="q">${esc(QUESTIONS[QI])}</div></div>`:''}</div>
+   <div class="ctrl"><button class="side" id="qNx" ${rec?'disabled':''}>다른<br>질문</button><button class="recbtn ${rec?'on':''}" id="recB" ${STREAM?'':'disabled'} aria-label="${rec?'녹화 멈추기':'녹화 시작'}"><i></i></button><button class="side" id="flip" ${rec||!STREAM?'disabled':''}>카메라<br>전환</button></div>
+   <p class="help" style="text-align:center;margin-top:8px" id="sz">${rec?'':`화질 ${q.t} · ${q.d}`}</p>
+  </div><div class="col">
+   ${PEND.length?`<section class="card"><div class="lbl"><span>올라가기를 기다리는 영상</span><span>${PEND.length}</span></div>${PEND.map(p=>`<div class="pend"><div class="t"><b>${esc(p.title||p.date+' 하루')}</b><small>${esc(p.date)} · ${mmss(p.dur)} · ${mb(p.blob.size)}</small>${UPL&&UPL.id===p.id?`<div class="prog"><i id="up_${p.id}" style="width:${UPL.p*100}%"></i></div><small id="upl_${p.id}">${Math.round(UPL.p*100)}%</small>`:''}</div>${UPL&&UPL.id===p.id?'':`<button class="btn pri sm" data-up="${p.id}">올리기</button><button class="btn ghost sm" data-pdel="${p.id}">지우기</button>`}</div>`).join('')}</section>`:''}
+   <section class="card"><div class="lbl"><span>오늘의 질문</span></div><div class="qs">${QUESTIONS.map((q,i)=>`<button class="chip ${i===QI?'on':''}" data-q="${i}" ${rec?'disabled':''}>${esc(q)}</button>`).join('')}</div></section>
+   <section class="card"><div class="lbl"><span>찍는 법</span></div><p class="help">빨간 버튼을 누르고 질문에 답하듯 말한다. 다 하면 다시 누른다. 1분이어도 충분하다. 영상은 찍는 동안 메모리에만 있고, 올리면 바로 구글 드라이브의 <b>하루 필름 · 영상 일기</b> 폴더로 간다.</p></section>
+  </div></div>`;
+  if(STREAM){const c=$('cam');c.srcObject=STREAM;c.play().catch(()=>{});}
+  $('camOn')&&($('camOn').onclick=camOn);
+  $('recB').onclick=()=>rec?recStop():recStart();
+  $('qNx').onclick=()=>{QI=(QI+1)%QUESTIONS.length;render();};
+  $('flip').onclick=()=>{FACE=FACE==='user'?'environment':'user';camOn();};
+  v.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{QI=+b.dataset.q;render();});
+  v.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>uploadPending(b.dataset.up));
+  v.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>armed(b,'정말?',async()=>{await pendDel(b.dataset.pdel);await refreshPend();render();}));
+}
+
+function streak(){if(!FILES)return 0;const s=new Set(FILES.map(f=>f.date));let d=today(),n=0;if(!s.has(d))d=addD(d,-1);while(s.has(d)){n++;d=addD(d,-1);}return n;}
+function rBox(v){if(!CFG.clientId){go('set');return;}
+  if(!authed()){v.innerHTML=`<section class="card" style="max-width:560px;margin:0 auto;text-align:center"><h2>구글 드라이브에 연결</h2><p class="help" style="margin:8px 0 14px">필름함은 드라이브에 올린 영상을 보여 준다. 연결은 이 탭에서 1시간 동안 유지된다.</p><button class="btn pri" id="lg">구글로 연결</button></section>`;$('lg').onclick=login;return;}
+  if(!FILES){v.innerHTML=`<section class="card"><p class="help">드라이브에서 필름을 불러오는 중…</p></section>`;loadFiles();return;}
+  const t=today();if(!CALM)CALM=t.slice(0,7);const [Y,M]=CALM.split('-').map(Number);const off=new Date(Y,M-1,1).getDay(),dim=new Date(Y,M,0).getDate();const byD={};FILES.forEach(f=>(byD[f.date]=byD[f.date]||[]).push(f));
+  let cal='';['일','월','화','수','목','금','토'].forEach(h=>cal+=`<div class="h">${h}</div>`);for(let i=0;i<off;i++)cal+='<div></div>';
+  for(let d=1;d<=dim;d++){const k=`${CALM}-${pad(d)}`;cal+=`<button class="${byD[k]?'has':''} ${k===t?'td':''} ${SEL===k?'sel':''}" data-day="${k}" ${byD[k]?'':'tabindex="-1"'}>${d}</button>`;}
+  const list=SEL?(byD[SEL]||[]):FILES;const tot=FILES.reduce((a,f)=>a+f.size,0),dur=FILES.reduce((a,f)=>a+f.dur,0);
+  const ago=FILES.filter(f=>f.date===`${+t.slice(0,4)-1}${t.slice(4)}`);
+  v.innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">
+  ${ago.length?`<div class="memory"><div><b>1년 전 오늘</b><p class="help">${esc(ago[0].title||'그날의 나')}</p></div><button class="btn pri sm" data-play="${ago[0].id}">보기</button></div>`:''}
+  <section class="card"><div class="stats"><div>필름<b>${FILES.length}편</b></div><div>연속<b>${streak()}일</b></div><div>모든 길이<b>${Math.floor(dur/3600)?Math.floor(dur/3600)+'시간 ':''}${Math.floor(dur%3600/60)}분</b></div><div>드라이브 사용<b>${mb(tot)}</b></div></div>
+   ${QUOTA&&QUOTA.limit?`<p class="help" style="margin-top:8px">구글 드라이브 전체 ${mb(+QUOTA.usage)} / ${mb(+QUOTA.limit)} 사용 중</p>`:''}</section>
+  <div class="page"><div class="col"><section class="card"><div class="lbl"><button class="btn ghost sm" id="cP" aria-label="이전 달">‹</button><span style="color:var(--ink);font-size:14px">${Y}년 ${M}월</span><button class="btn ghost sm" id="cN" aria-label="다음 달">›</button></div><div class="cal">${cal}</div>
+    <div class="row" style="margin-top:10px;justify-content:space-between"><span class="help">${SEL?esc(SEL)+' 필름':'전체 필름'}</span>${SEL?'<button class="btn ghost sm" id="all">전체 보기</button>':'<button class="btn ghost sm" id="rl">새로고침</button>'}</div></section></div>
+   <div class="col"><section class="card"><div class="strip">${list.map(f=>`<button class="frame" data-play="${f.id}"><div class="th" ${f.thumb?`style="background-image:url('${esc(f.thumb)}')"`:''}>${f.thumb?'':'<em>썸네일 준비 중</em>'}<span>${mmss(f.dur)}</span></div><div class="meta"><b>${esc(f.title||'하루')}</b><small>${esc(f.date)}${f.mood?' · '+esc(f.mood):''}</small></div></button>`).join('')||'<p class="help">아직 필름이 없다. 찍기에서 오늘을 남긴다.</p>'}</div></section></div></div></div>`;
+  v.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{if(!byD[b.dataset.day])return;SEL=SEL===b.dataset.day?null:b.dataset.day;render();});
+  $('cP').onclick=()=>{CALM=ymd(new Date(Y,M-2,1)).slice(0,7);render();};$('cN').onclick=()=>{CALM=ymd(new Date(Y,M,1)).slice(0,7);render();};
+  $('all')&&($('all').onclick=()=>{SEL=null;render();});$('rl')&&($('rl').onclick=()=>{FILES=null;loadFiles(true);render();});
+  v.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>play(b.dataset.play));
+}
+async function play(id){const f=FILES.find(x=>x.id===id);if(!f)return;let url=null,ctl=new AbortController();
+  dialog(`<h3>${esc(f.title||'하루')}</h3><p class="help">${esc(f.date)}${f.mood?' · '+esc(f.mood):''} · ${mmss(f.dur)} · ${mb(f.size)}</p>
+   <div id="pl"><div class="prog"><i id="dlb" style="width:0"></i></div><p class="help" id="dll">드라이브에서 받아 오는 중… 기기에는 저장하지 않는다</p></div>
+   ${f.memo?`<p style="margin:8px 0 0;white-space:pre-wrap">${esc(f.memo)}</p>`:''}
+   <div class="acts"><button class="btn ghost" id="pDel">휴지통으로</button><button class="btn pri" data-close>닫기</button></div>`,()=>{
+   $('pDel').onclick=e=>armed(e.target,'드라이브 휴지통으로 보낸다',async()=>{try{await api('drive/v3/files/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});FILES=FILES.filter(x=>x.id!==id);closeDialog();render();toast('휴지통으로 보냈다. 30일 안에는 드라이브에서 되살릴 수 있다',4500);}catch(err){toast('지우지 못했다: '+err.message);}});},
+   ()=>{ctl.abort();if(url)URL.revokeObjectURL(url);});
+  try{const r=await api(`drive/v3/files/${id}?alt=media`,{signal:ctl.signal});const tot=+r.headers.get('Content-Length')||f.size;const rd=r.body.getReader();const parts=[];let got=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;const b=$('dlb');if(b)b.style.width=(tot?got/tot*100:50)+'%';const l=$('dll');if(l)l.textContent=`받는 중 ${tot?Math.round(got/tot*100):''}%`;}
+    url=URL.createObjectURL(new Blob(parts,{type:r.headers.get('Content-Type')||'video/mp4'}));const pl=$('pl');if(pl){pl.innerHTML=`<video controls playsinline autoplay></video>`;pl.firstChild.src=url;}}
+  catch(e){if(e.name==='AbortError')return;const pl=$('pl');if(pl)pl.innerHTML=`<p class="help">재생하지 못했다: ${esc(e.message)}</p>`;}}
+
+function rSet(v){const host=location.origin;
+  v.innerHTML=`<div class="page"><div class="col">
+  <section class="card"><h2>구글 드라이브 열쇠 만들기</h2><p class="help" style="margin:6px 0 14px">처음 한 번만 한다. 영상은 <b>내 구글 계정의 드라이브</b>에 저장되고, 이 앱은 자기가 만든 파일만 볼 수 있다. 다른 사람이나 다른 서버는 거치지 않는다.</p>
+   <ol class="steps">
+    <li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud 콘솔</a>에서 새 프로젝트를 만든다<small>이름: 하루필름 · 조직 없음 그대로</small></li>
+    <li><a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a> 페이지에서 <b>사용</b>을 누른다</li>
+    <li><a href="https://console.cloud.google.com/auth/branding" target="_blank" rel="noopener">OAuth 동의 화면</a>을 만든다<small>앱 이름: 하루 필름 · 대상: 외부 · 연락처에 내 이메일 → 만들기</small></li>
+    <li><a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">대상</a>에서 <b>테스트 사용자</b>에 내 구글 이메일을 추가한다<small>나만 쓰는 앱이라 게시(검토)할 필요가 없다</small></li>
+    <li><a href="https://console.cloud.google.com/auth/clients/create" target="_blank" rel="noopener">클라이언트 만들기</a>: 유형 <b>웹 애플리케이션</b><small>승인된 JavaScript 원본에 아래 첫째 줄, 승인된 리디렉션 URI에 아래 둘째 줄을 넣는다</small>
+     <code class="copy"><span>${esc(host)}</span><button class="btn sm" data-cp="${esc(host)}">복사</button></code>
+     <code class="copy"><span>${esc(REDIRECT)}</span><button class="btn sm" data-cp="${esc(REDIRECT)}">복사</button></code></li>
+    <li>만들어진 <b>클라이언트 ID</b>(…apps.googleusercontent.com)를 복사해 오른쪽 칸에 붙여 넣는다</li>
+   </ol></section>
+  </div><div class="col">
+  <section class="card"><div class="fld"><label for="cid">클라이언트 ID</label><input class="txt" id="cid" placeholder="123456-abc.apps.googleusercontent.com" value="${esc(CFG.clientId)}" autocomplete="off" spellcheck="false"></div>
+   <div class="row"><button class="btn pri" id="cSave">저장하고 구글 연결</button>${authed()?'<button class="btn ghost" id="lo">연결 끊기</button>':''}</div>
+   <p class="help" style="margin-top:10px">맥과 아이폰 각각 한 번씩 이 칸에 같은 ID를 넣는다. 연결할 때 "Google에서 확인하지 않은 앱"이 뜨면 <b>계속</b>을 누른다. 내가 만든 앱이라 그렇다.</p></section>
+  <section class="card"><div class="lbl"><span>화질</span></div><div class="row">${Object.entries(QUAL).map(([k,q])=>`<button class="chip ${CFG.qual===k?'on':''}" data-ql="${k}">${q.t} · ${q.d}</button>`).join('')}</div>
+   <p class="help" style="margin-top:8px">무료 드라이브는 15GB다. 보통 화질로 하루 3분이면 1년에 약 12GB. 오래 쓸 거면 가볍게를 고르거나 드라이브 용량을 늘린다.</p></section>
+  <section class="card"><div class="lbl"><span>이 기기에 남는 것</span></div><p class="help">설정값(클라이언트 ID, 화질)뿐이다. 찍은 영상은 올라가기 전까지만 대기열에 잠깐 있고, 올라가면 바로 지워진다.</p></section>
+  </div></div>`;
+  v.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);toast('복사했다');}catch(e){toast('직접 길게 눌러 복사한다');}});
+  $('cSave').onclick=()=>{const id=$('cid').value.trim();if(!/\.apps\.googleusercontent\.com$/.test(id)){toast('클라이언트 ID는 .apps.googleusercontent.com으로 끝난다');return;}CFG.clientId=id;saveCfg();if(authed())toast('저장했다');else login();};
+  $('lo')&&($('lo').onclick=()=>{logout();toast('연결을 끊었다');});
+  v.querySelectorAll('[data-ql]').forEach(b=>b.onclick=()=>{CFG.qual=b.dataset.ql;saveCfg();render();});
+}
+document.addEventListener('dblclick',e=>{if(!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))e.preventDefault();},{passive:false});
+window.addEventListener('beforeunload',e=>{if(MR&&MR.state==='recording'||UPL){e.preventDefault();e.returnValue='';}});
+(async()=>{await refreshPend();render();if(authed()&&PEND.length&&!UPL){toast('기다리던 영상을 이어서 올린다');uploadPending(PEND[0].id);}})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
