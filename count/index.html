@@ -145,7 +145,7 @@ nav.tabs button.on{color:var(--acc)}
 .mbar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--card);overflow:hidden;order:3}
 .mbar i{display:block;height:100%;background:var(--c);border-radius:inherit}
 .mn{font-weight:700;font-size:13px;color:var(--c)}
-.meter{position:relative;width:100%;height:22px;border-radius:99px;background:var(--sunk);overflow:hidden;margin-bottom:10px}
+.meter{position:relative;width:100%;height:22px;border-radius:99px;background:var(--sunk);overflow:hidden;margin-bottom:26px;flex:none}
 .meter .lv{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--c,var(--acc));border-radius:inherit}
 .meter .th{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:var(--tape);left:70%}
 .hype{min-height:30px;font-family:var(--f-disp);font-size:24px;color:var(--c,var(--hot));opacity:0;text-align:center}
@@ -174,6 +174,20 @@ nav.tabs button.on{color:var(--acc)}
 .exrow:last-child{border-bottom:0}
 .exrow span:not(.ic){font-family:var(--f-num);font-size:18px;text-align:right}
 .acts{margin-top:14px}
+.wake{display:block;width:100%;margin-top:10px;background:var(--hot);color:#fff;border-radius:12px;padding:12px;font-weight:700}
+.dots{display:flex;gap:10px;justify-content:center;margin:12px 0 6px}
+.dots i{width:22px;height:22px;border-radius:50%;background:var(--sunk);border:2px solid var(--line)}
+.dots i.on{background:var(--ok);border-color:var(--ok)}
+.ring{position:relative;width:min(70vw,280px);aspect-ratio:1;display:grid;place-items:center;max-width:100%}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}
+.ring .bg{stroke:var(--sunk)}
+.ring .fg{stroke:var(--c,var(--acc));stroke-dasharray:276.5;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.man{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1.2fr) auto;gap:6px}
+.man .txt{padding:9px 8px;font-size:15px;min-width:0}
+@media (max-width:420px){.man{grid-template-columns:1fr 1fr}.man .btn{grid-column:1/-1}}
+.btn.pulse{animation:pulse 1s infinite}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts .btn{flex:1 1 auto}
 </style>
 </head>
 <body>
@@ -202,6 +216,7 @@ const BUILTIN=[
   {k:'dips',t:'링딥스',ic:'⭕',c:'#1F8A57',cam:'dips'},
   {k:'squat',t:'스쿼트',ic:'🦵',c:'#8A3FD1',cam:'squat'}];
 const MODE_INFO={
+  manual:{ic:'✍️',t:'직접 기록',d:''},
   loud:{ic:'📣',t:'기합 소리',d:'한 개 할 때마다 "하!", "하나!", "원!" 아무 말이나 크게. 큰 소리가 들리면 한 개로 셉니다. 발음 상관없어요.'},
   speak:{ic:'🗣️',t:'숫자 말하기',d:'"하나, 둘", "일, 이, 삼", "원, 투, 쓰리" 뭐든 숫자를 말하면 그 숫자를 알아듣고 셉니다.'},
   tap:{ic:'👆',t:'화면 톡',d:'한 개 할 때마다 화면 아무 데나 톡. 푸시업은 폰을 가슴 밑에 두고 코나 턱으로.'},
@@ -211,12 +226,13 @@ const modesFor=e=>e.cam?['loud','speak','tap','cam',...(e.k==='push'?[]:['pocket
 
 /* ---------- 데이터 ---------- */
 const KEY='hangae-v1';
-let DB={log:[],exs:null,opt:{ex:'push',mode:{},ch:'free',goal:20,voice:true,beep:true,sens:2,loud:2}};
+let DB={log:[],exs:null,opt:{ex:'push',mode:{},ch:'free',goal:20,voice:true,beep:true,sens:2,loud:2,loudDb:14,rest:90,tested:false}};
 try{const t=JSON.parse(localStorage.getItem(KEY)||'null');if(t&&t.log)DB=Object.assign(DB,t,{opt:Object.assign(DB.opt,t.opt||{})});}catch(e){}
 if(!Array.isArray(DB.exs))DB.exs=BUILTIN.map(x=>({...x}));
 for(const b of BUILTIN)if(!DB.exs.some(x=>x.k===b.k))DB.exs.push({...b});
 DB.exs.forEach(e=>{const b=BUILTIN.find(x=>x.k===e.k);if(b)e.cam=b.cam;});
 for(const e of DB.exs){const m=DB.opt.mode[e.k];if(!m||!modesFor(e).includes(m))DB.opt.mode[e.k]=m==='mic'?'loud':m==='nose'||m==='buddy'?'tap':'loud';}
+if(!DB.opt.loudDb)DB.opt.loudDb={1:20,2:14,3:9}[DB.opt.loud]||14;
 if(!DB.exs.some(e=>e.k===DB.opt.ex))DB.opt.ex=DB.exs[0].k;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}};
 const EX=k=>DB.exs.find(e=>e.k===k)||{k,t:'지운 운동',ic:'•',c:'#888'};
@@ -255,7 +271,7 @@ function rHome(v){const o=DB.opt,T=total(),ri=rankOf(T),nx=RANKS[ri+1];const e=E
    <div class="modes">${modesFor(e).map(k=>{const m=MODE_INFO[k];return `<button class="mode ${md===k?'on':''}" data-md="${k}"><span class="ic" aria-hidden="true">${m.ic}</span><span><b>${m.t}${m.beta?'<em>실험</em>':''}</b><small>${m.d}</small></span></button>`;}).join('')}</div>
    <div class="chips">${[['free','자유'],['goal','목표 '+o.goal+'개'],['min','1분 최대']].map(([k,t])=>`<button class="chip ${o.ch===k?'on':''}" data-ch="${k}">${t}</button>`).join('')}${o.ch==='goal'?`<button class="chip" data-g="-5">−5</button><button class="chip" data-g="5">+5</button>`:''}</div>
    <div class="opts"><label><input type="checkbox" id="oV" ${o.voice?'checked':''}>한국어로 세 주기</label><label><input type="checkbox" id="oB" ${o.beep?'checked':''}>삑 소리</label>
-    ${md==='loud'?`<label>소리 민감도 <select id="oL">${[[1,'크게 외쳐야'],[2,'보통'],[3,'작게도']].map(([k,t])=>`<option value="${k}" ${o.loud==k?'selected':''}>${t}</option>`).join('')}</select></label>`:''}
+    ${md==='loud'?`<button class="lk" id="mT">🎙️ 마이크 테스트·감도 맞추기</button>`:''}
     ${md==='pocket'?`<label>흔들림 민감도 <select id="oS">${[[1,'둔하게'],[2,'보통'],[3,'예민하게']].map(([k,t])=>`<option value="${k}" ${o.sens==k?'selected':''}>${t}</option>`).join('')}</select></label>`:''}</div>
    <button class="go" id="go" style="background:${esc(e.c)}">${esc(e.ic)} ${esc(e.t)} 시작</button></section>`;
   v.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{o.ex=b.dataset.ex;save();render();});
@@ -263,9 +279,9 @@ function rHome(v){const o=DB.opt,T=total(),ri=rankOf(T),nx=RANKS[ri+1];const e=E
   v.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{o.ch=b.dataset.ch;save();render();});
   v.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{o.goal=Math.max(5,Math.min(300,o.goal+ +b.dataset.g));save();render();});
   $('oV').onchange=x=>{o.voice=x.target.checked;save();};$('oB').onchange=x=>{o.beep=x.target.checked;save();};
-  $('oS')&&($('oS').onchange=x=>{o.sens=+x.target.value;save();});$('oL')&&($('oL').onchange=x=>{o.loud=+x.target.value;save();});
+  $('oS')&&($('oS').onchange=x=>{o.sens=+x.target.value;save();});$('mT')&&($('mT').onclick=()=>micTest());
   $('exA').onclick=()=>exEdit(null);$('exM').onclick=exManage;
-  $('go').onclick=()=>{unlock();start();};
+  $('go').onclick=()=>{unlock();if(md==='loud'&&!o.tested){micTest(true);return;}start();};
 }
 /* 운동 추가·관리 */
 const IC_SUG=['🦵','🏋️','🤸','🧎','🔥','⚡','🦾','🏃','🧘','🥊','🪢','🫀'];
@@ -304,8 +320,9 @@ function start(){const o=DB.opt,e=EX(o.ex);R={ex:e.k,e,mode:o.mode[e.k],ch:o.ch,
   const bindAdj=()=>{$('aM').onclick=()=>adjust(-1);$('aP').onclick=()=>adjust(1);};
   if(R.mode==='cam'){st.innerHTML=`<div class="cam" id="camBox"><canvas id="cv"></canvas><div class="ov" id="bigN">0</div><div class="st" id="camSt">카메라를 켜는 중…</div></div><div class="gauge" id="gg"><i></i></div>${adj}`;bindAdj();camStart();return;}
   const top=`<div class="big" id="bigN">0</div><div class="hype" id="hype"></div><div class="goal" id="rGoal"></div><div class="tempo" id="tempo"></div>`;
-  if(R.mode==='loud'){R.quiet=true;
-    st.innerHTML=`<div class="meter" id="meter"><i class="lv" id="lv"></i><i class="th" id="th"></i></div>${top}<div class="heard" id="heard">조용히 하면 주변 소리를 재요…</div>${adj}`;
+  if(R.mode==='loud'){R.quiet=true;R.mic=micOpen();
+    st.innerHTML=`<div class="meter" id="meter"><i class="lv" id="lv"></i><i class="th" id="th"></i></div>${top}<div class="heard" id="heard">조용히 하면 주변 소리를 재요…</div><div class="adj"><button id="sD">덜 예민하게</button><button id="sU">더 예민하게</button></div>${adj}<button class="wake" id="wake" hidden>🎙️ 소리가 안 들려요 · 눌러서 마이크 깨우기</button>`;
+    $('sD').onclick=()=>tune(2);$('sU').onclick=()=>tune(-2);
     bindAdj();goalTxt();loudStart();countdown();return;}
   if(R.mode==='speak'){R.quiet=true;
     st.innerHTML=`${top}<div class="mic" id="micSt"><i></i><span>마이크 준비 중</span></div><div class="heard" id="heard">한 개 할 때마다 <b>하나, 둘</b> · <b>일, 이</b> · <b>원, 투</b></div>${adj}`;
@@ -338,7 +355,7 @@ function rep(force){if(!R||!R.live)return;const now=Date.now();if(!force&&R.time
 function adjust(d){if(!R)return;R.n=Math.max(0,R.n+d);if(d<0)R.times.pop();else R.times.push(Date.now());const b=$('bigN');if(b)b.textContent=R.n;goalTxt();}
 function tempo(){const t=$('tempo');if(!t)return;const ts=R.times.slice(-8);let s='';for(let i=1;i<ts.length;i++){const g=ts[i]-ts[i-1];s+=`<i style="opacity:${Math.max(.25,Math.min(1,1.8-g/1500))}"></i>`;}t.innerHTML=s;}
 function stopSensors(){if(!R)return;clearInterval(R.clk);if(R.raf)cancelAnimationFrame(R.raf);if(R.lraf)cancelAnimationFrame(R.lraf);
-  if(R.rec){R.recOff=true;try{R.rec.abort();}catch(e){}}if(R.stream)R.stream.getTracks().forEach(t=>t.stop());if(R.astream)R.astream.getTracks().forEach(t=>t.stop());if(R.motion)removeEventListener('devicemotion',R.motion);}
+  if(R.rec){R.recOff=true;try{R.rec.abort();}catch(e){}}if(R.stream)R.stream.getTracks().forEach(t=>t.stop());if(R.mic)micClose(R.mic);if(R.motion)removeEventListener('devicemotion',R.motion);}
 function finish(){if(!R)return;const r=R;stopSensors();r.live=false;keepAwake(false);
   const dur=Math.max(1,Math.round(((r.times.length?r.times[r.times.length-1]:Date.now())-(r.t0||Date.now()))/1000));
   const p=pr(r.ex);const isPR=r.n>p&&p>0;const e=r.e;
@@ -348,40 +365,99 @@ function finish(){if(!R)return;const r=R;stopSensors();r.live=false;keepAwake(fa
     <p class="help">${r.n?(isPR?`이전 최고 ${p}개를 넘었어요.`:p?(r.n===p?`최고 기록 ${p}개와 같아요.`:`최고 ${p}개까지 ${p-r.n+1}개 남았어요.`):'첫 기록이에요. 다음엔 한 개 더.'):'0개는 기록하지 않아요.'}</p>
     <div class="adj"><button id="fM">−1</button><button id="fP">+1</button></div>
     <div class="row3" style="width:100%"><div>시간<b>${Math.floor(dur/60)}:${pad(dur%60)}</b></div><div>한 개당<b>${r.n>1?(dur/r.n).toFixed(1)+'초':'-'}</b></div><div>오늘 합계<b id="resT">${dayTot(ymd(Date.now()),r.ex)+r.n}</b></div></div></div>
-   <div class="acts"><button class="btn" id="fX">버리기</button><button class="btn pri" id="fS">저장</button></div>`;
+   <div class="acts"><button class="btn" id="fX">버리기</button><button class="btn" id="fS">저장하고 끝</button><button class="btn pri" id="fR">저장 · 쉬고 다음 세트</button></div>`;
   const upd=d=>{r.n=Math.max(0,r.n+d);$('resN').textContent=r.n;$('resT').textContent=dayTot(ymd(Date.now()),r.ex)+r.n;};
   $('fM').onclick=()=>upd(-1);$('fP').onclick=()=>upd(1);
   $('fX').onclick=close;
-  $('fS').onclick=()=>{if(r.n>0){const before=rankOf(total()),ms=mission(r.ex),tdB=dayTot(ymd(Date.now()),r.ex);DB.log.push({id:Date.now().toString(36),d:ymd(Date.now()),t:Date.now(),ex:r.ex,mode:r.mode,n:r.n,dur});save();const after=rankOf(total());
+  const commit=()=>{if(r.n>0){const before=rankOf(total()),ms=mission(r.ex),tdB=dayTot(ymd(Date.now()),r.ex);DB.log.push({id:Date.now().toString(36),d:ymd(Date.now()),t:Date.now(),ex:r.ex,mode:r.mode,n:r.n,dur});save();const after=rankOf(total());
      if(after>before){toast(RANKS[after][1]+'(으)로 진급!',3200);say(RANKS[after][1]+' 진급');burst(60);}
-     else if(ms&&tdB<ms&&tdB+r.n>=ms)toast('어제보다 한 개 더, 미션 달성!');else if(r.n>p&&p>0)toast('신기록 저장');else toast('저장했어요');}close();};
+     else if(ms&&tdB<ms&&tdB+r.n>=ms)toast('어제보다 한 개 더, 미션 달성!');else if(r.n>p&&p>0)toast('신기록 저장');else toast('저장했어요');}};
+  $('fS').onclick=()=>{commit();close();};
+  $('fR').onclick=()=>{commit();rest(r.ex);};
   if(isPR){burst(60);say('신기록 '+koNum(r.n)+'개');}
 }
-function close(){R=null;$('run').hidden=true;$('run').innerHTML='';document.body.style.overflow='';render();}
+function close(){if(REST){clearInterval(REST);REST=null;}R=null;$('run').hidden=true;$('run').innerHTML='';document.body.style.overflow='';render();}
+
+/* ---------- 휴식 타이머 ---------- */
+let REST=null;
+function rest(ex){const e=EX(ex);const run=$('run');R=null;run.hidden=false;run.style.setProperty('--c',e.c);keepAwake(true);
+  let left=DB.opt.rest;const sets=DB.log.filter(x=>x.d===ymd(Date.now())&&x.ex===ex).map(x=>x.n);
+  run.innerHTML=`<div class="rbar"><span><b>${esc(e.ic)} ${esc(e.t)}</b> · 휴식</span><span></span><button class="stop" id="rsX">그만하기</button></div>
+   <div class="stage"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg" id="rsArc"/></svg><div class="big" id="rsN" style="font-size:min(30vw,150px)"></div></div>
+    <div class="chips" style="justify-content:center">${[60,90,120,180].map(x=>`<button class="chip ${DB.opt.rest===x?'on':''}" data-rs="${x}">${x}초</button>`).join('')}<button class="chip" id="rsP">+30초</button></div>
+    <p class="help" style="margin-top:14px;text-align:center">오늘 ${esc(e.t)} ${sets.length}세트: <b>${sets.join(' · ')}</b> = ${sets.reduce((a,b)=>a+b,0)}개</p>
+    <p class="help" style="text-align:center">물 한 모금, 숨 고르기. 끝나면 자동으로 다음 세트가 시작돼요.</p></div>
+   <div class="acts"><button class="btn pri" id="rsGo">바로 다음 세트</button></div>`;
+  const tot=()=>Math.max(left,1);let full=left;
+  const draw=()=>{$('rsN').textContent=Math.floor(left/60)+':'+pad(left%60);$('rsArc').style.strokeDashoffset=(276.5*(1-left/full)).toFixed(1);};
+  const next=()=>{clearInterval(REST);REST=null;unlock();DB.opt.ex=ex;save();start();};
+  REST=setInterval(()=>{left--;if(left<=3&&left>0)beep(700,.1);if(left<=0){beep(1300,.3);say('다음 세트');if(DB.opt.mode[ex]==='loud'){clearInterval(REST);REST=null;$('rsN').textContent='GO';const g=$('rsGo');g.textContent='다음 세트 시작 (누르세요)';g.classList.add('pulse');return;}next();return;}draw();},1000);draw();
+  run.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{DB.opt.rest=+b.dataset.rs;save();left=full=DB.opt.rest;run.querySelectorAll('[data-rs]').forEach(x=>x.classList.toggle('on',x===b));draw();});
+  $('rsP').onclick=()=>{left+=30;full=Math.max(full,left);draw();};
+  $('rsGo').onclick=next;$('rsX').onclick=()=>{clearInterval(REST);REST=null;keepAwake(false);close();};}
 
 /* ---------- 기합 소리(소리 크기) ---------- */
-/* 주변 소음을 재고, 그보다 일정 dB 이상 커지면 한 개. 다시 조용해져야 다음 개수를 받음 */
-const LOUD_DB={1:20,2:14,3:9};
-function makeLoud(sens,onRep){let floor=null,armed=true,last=0,peak=-100;
-  return function(db,now,live){if(floor===null)floor=db;
-    const th=Math.max(floor+LOUD_DB[sens||2],-50);
-    if(db<th-4){floor+=(db-floor)*(db<floor?0.05:0.01);}
+/* 주변 소음(floor)을 재고, 그보다 loudDb 이상 커지면 한 개. 다시 조용해져야 다음 개수를 받음 */
+function makeLoud(getD,onRep){let floor=null,armed=true,last=0;
+  return function(db,now,live){if(floor===null)floor=Math.min(db,-35);
+    const th=Math.max(floor+getD(),-55);
+    if(db<th-4){floor+=(db-floor)*(db<floor?0.08:0.01);}
     if(live&&armed&&db>th&&now-last>450){armed=false;last=now;onRep();}
     if(!armed&&db<th-6)armed=true;
     return th;};}
-async function loudStart(){const hd=$('heard');
-  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
-  catch(e){if(hd)hd.textContent='마이크를 쓸 수 없어요. 설정 > Safari > 마이크를 허용하거나 화면 톡 방식을 고르세요.';return;}
-  if(!R){stream.getTracks().forEach(t=>t.stop());return;}
-  R.astream=stream;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();await AC.resume();}catch(e){}
-  const src=AC.createMediaStreamSource(stream),an=AC.createAnalyser();an.fftSize=1024;src.connect(an);const buf=new Float32Array(an.fftSize);
-  const det=makeLoud(DB.opt.loud,()=>rep(true));const lv=$('lv'),th=$('th');let shown=0;
+function tune(d){DB.opt.loudDb=Math.max(4,Math.min(30,DB.opt.loudDb+d));save();toast(d<0?'더 예민하게: 작은 소리도 셉니다':'덜 예민하게: 크게 외쳐야 셉니다',1500);}
+/* iOS 사파리 대응: ①눌렀을 때 바로 AudioContext를 만들고 깨운다 ②분석기를 무음 출력에 이어야 사파리가 처리한다
+   ③권한 창 뒤에 컨텍스트가 멈추면 '깨우기' 버튼으로 새로 만든다 */
+function micOpen(){const m={ctx:null,stream:null,an:null,buf:null,ready:null,dead:false};
+  try{m.ctx=new (window.AudioContext||window.webkitAudioContext)();m.ctx.resume();}catch(e){}
+  m.ready=(async()=>{let st;
+    try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+    catch(e){if(e&&e.name==='NotAllowedError')throw e;st=await navigator.mediaDevices.getUserMedia({audio:true});}
+    if(m.dead){st.getTracks().forEach(t=>t.stop());throw new Error('closed');}
+    m.stream=st;micWire(m);return m;})();
+  m.ready.catch(()=>{});return m;}
+function micWire(m){try{if(!m.ctx||m.ctx.state==='closed')m.ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const src=m.ctx.createMediaStreamSource(m.stream),an=m.ctx.createAnalyser(),g=m.ctx.createGain();an.fftSize=1024;an.smoothingTimeConstant=0;g.gain.value=0;
+  src.connect(an);an.connect(g);g.connect(m.ctx.destination);m.an=an;m.src=src;m.buf=new Float32Array(an.fftSize);m.ctx.resume();m.flatSince=0;}catch(e){}}
+function micRead(m){if(!m||!m.an)return null;const b=m.buf;
+  if(m.an.getFloatTimeDomainData)m.an.getFloatTimeDomainData(b);else{const u=new Uint8Array(b.length);m.an.getByteTimeDomainData(u);for(let i=0;i<u.length;i++)b[i]=(u[i]-128)/128;}
+  let s=0,mx=0;for(let i=0;i<b.length;i++){s+=b[i]*b[i];const a=Math.abs(b[i]);if(a>mx)mx=a;}
+  return {db:20*Math.log10(Math.sqrt(s/b.length)+1e-7),flat:mx===0};}
+function micWake(m){if(!m||!m.stream)return;try{m.src&&m.src.disconnect();}catch(e){}try{m.ctx&&m.ctx.close();}catch(e){}m.ctx=null;micWire(m);}
+function micClose(m){if(!m)return;m.dead=true;try{m.stream&&m.stream.getTracks().forEach(t=>t.stop());}catch(e){}try{m.ctx&&m.ctx.close();}catch(e){}}
+/* 소리 막대·문턱 그리기 + 무음 감시. onHit은 큰 소리 한 번 */
+function micLoop(m,els,isLive,onHit,stop){const det=makeLoud(()=>DB.opt.loudDb,onHit);let shown=0;
   const toPct=d=>Math.max(0,Math.min(100,(d+70)/65*100));
-  const loop=()=>{if(!R||!R.astream)return;R.lraf=requestAnimationFrame(loop);an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
-    const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-7);const t=det(db,Date.now(),R.live);
-    shown+=(toPct(db)-shown)*0.5;if(lv)lv.style.width=shown+'%';if(th)th.style.left=toPct(t)+'%';
-    if(hd&&R.live&&!R.shownHint){R.shownHint=1;hd.innerHTML='한 개마다 <b>"하!"</b> 하고 크게. 막대가 노란 선을 넘으면 한 개.';}};
+  const loop=()=>{if(stop())return;requestAnimationFrame(loop);const r=micRead(m);if(!r)return;const now=Date.now();
+    if(r.flat||m.ctx.state!=='running'){if(!m.flatSince)m.flatSince=now;if(now-m.flatSince>1200&&els.wake)els.wake.hidden=false;return;}
+    m.flatSince=0;if(els.wake)els.wake.hidden=true;
+    const t=det(r.db,now,isLive());shown+=(toPct(r.db)-shown)*0.5;if(els.lv)els.lv.style.width=shown+'%';if(els.th)els.th.style.left=toPct(t)+'%';};
   loop();}
+async function loudStart(){const hd=$('heard'),m=R.mic;
+  try{await m.ready;}catch(e){if(hd)hd.textContent='마이크를 쓸 수 없어요. 설정 > Safari > 마이크를 허용하거나 화면 톡 방식을 고르세요.';return;}
+  if(!R||R.mic!==m)return;
+  const wake=$('wake');if(wake)wake.onclick=()=>{micWake(m);toast('마이크를 다시 연결했어요. "하!" 해 보세요');};
+  micLoop(m,{lv:$('lv'),th:$('th'),wake},()=>R&&R.live,()=>rep(true),()=>!R||R.mic!==m);
+  if(hd)hd.innerHTML='한 개마다 <b>"하!"</b> 하고 크게. 막대가 노란 선을 넘으면 한 개.';}
+/* 마이크 테스트(처음 한 번은 시작 전에 자동으로) */
+function micTest(thenStart){const m=micOpen();let hits=0,open=true;
+  const ov=dialog(`<h3>마이크 테스트</h3><p class="help">"하!" 하고 세 번 외쳐 보세요. 막대가 노란 선을 넘을 때마다 하나씩 켜져요.</p>
+   <div class="meter" style="margin-top:14px"><i class="lv" id="tLv"></i><i class="th" id="tTh"></i></div>
+   <div class="dots" id="tDots"><i></i><i></i><i></i></div><p class="help" id="tMsg" style="text-align:center">마이크를 켜는 중…</p>
+   <button class="wake" id="tWake" hidden>🎙️ 소리가 안 들려요 · 눌러서 마이크 깨우기</button>
+   <div class="fld"><label>감도 <span id="tVal"></span></label><div class="adj" style="margin:0"><button id="tD">덜 예민하게</button><button id="tU">더 예민하게</button></div></div>
+   <p class="help" style="margin-top:8px">주변 말소리에도 세지면 '덜 예민하게', 외쳐도 안 세지면 '더 예민하게'.</p>
+   <div class="acts"><button class="btn" data-close>닫기</button>${thenStart?'<button class="btn pri" id="tGo">좋아요, 시작</button>':''}</div>`,o=>{});
+  const val=()=>{$('tVal').textContent=`(주변보다 ${DB.opt.loudDb}dB 크면 셈)`;};val();
+  $('tD').onclick=()=>{tune(2);val();};$('tU').onclick=()=>{tune(-2);val();};
+  const end=()=>{open=false;micClose(m);};
+  const obs=new MutationObserver(()=>{if(!ov.isConnected){end();obs.disconnect();}});obs.observe(document.body,{childList:true});
+  if($('tGo'))$('tGo').onclick=()=>{DB.opt.tested=true;save();ov.remove();unlock();start();};
+  $('tWake').onclick=()=>{micWake(m);};
+  m.ready.then(()=>{if(!open)return;$('tMsg').textContent='"하!" 하고 외쳐 보세요';
+    micLoop(m,{lv:$('tLv'),th:$('tTh'),wake:$('tWake')},()=>true,()=>{hits++;const d=$('tDots');if(d&&d.children[hits-1])d.children[hits-1].classList.add('on');beep(1000+hits*200,.08);
+      if(hits===3){DB.opt.tested=true;save();$('tMsg').textContent='완벽해요! 이대로 쓰면 됩니다';}else if(hits<3)$('tMsg').textContent=`${hits}번 들렸어요`;},()=>!open);
+  }).catch(()=>{if(open)$('tMsg').textContent='마이크가 막혀 있어요. 설정 > Safari > 마이크를 허용해 주세요.';});}
 
 /* ---------- 숫자 말하기(한국어·영어·숫자) ---------- */
 const NUMW={one:1,won:1,two:2,to:2,too:2,three:3,tree:3,free:3,four:4,for:4,five:5,six:6,seven:7,eight:8,ate:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50};
@@ -505,8 +581,22 @@ function rLog(v){const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setD
    <div class="legend">${shown.map(e=>`<span><i style="background:${esc(e.c)}"></i>${esc(e.t)}</span>`).join('')}</div></section>
   <section class="card"><div class="lbl"><span>운동별</span><span>최근 7일 · 최고 · 누적</span></div>
    ${DB.exs.map(e=>`<div class="exrow"><span class="ic" style="--c:${esc(e.c)}">${esc(e.ic)}</span><b>${esc(e.t)}</b><span>${sum(e.k)}</span><span>${pr(e.k)}</span><span>${total(e.k).toLocaleString()}</span></div>`).join('')}</section>
+  <section class="card"><div class="lbl"><span>직접 기록</span><span>앱 없이 한 세트</span></div>
+   <div class="man"><select class="txt" id="mE">${DB.exs.map(e=>`<option value="${esc(e.k)}" ${e.k===DB.opt.ex?'selected':''}>${esc(e.ic)} ${esc(e.t)}</option>`).join('')}</select><input class="txt" id="mN" type="number" inputmode="numeric" min="1" max="999" placeholder="개수"><input class="txt" id="mD" type="date" value="${ymd(Date.now())}"><button class="btn pri" id="mA">추가</button></div></section>
   <section class="card"><div class="lbl"><span>세트 기록</span><span>${DB.log.length}</span></div>
-   ${recent.length?recent.map(x=>`<div class="ent"><span><b>${x.n}</b> ${esc(EX(x.ex).t)}<small>${esc(x.d)} · ${esc((MODE_INFO[x.mode]||{t:x.mode==='mic'?'목소리':x.mode==='nose'?'코 터치':x.mode==='buddy'?'친구가 톡':''}).t)} · ${Math.floor(x.dur/60)}:${pad(x.dur%60)}</small></span><button class="x" data-del="${x.id}">지우기</button></div>`).join(''):'<p class="help">운동 탭에서 첫 세트를 해 보세요.</p>'}</section>`;
+   ${recent.length?recent.map(x=>`<div class="ent"><span><b>${x.n}</b> ${esc(EX(x.ex).t)}<small>${esc(x.d)} · ${esc((MODE_INFO[x.mode]||{t:x.mode==='mic'?'목소리':x.mode==='nose'?'코 터치':x.mode==='buddy'?'친구가 톡':''}).t)} · ${Math.floor(x.dur/60)}:${pad(x.dur%60)}</small></span><button class="x" data-del="${x.id}">지우기</button></div>`).join(''):'<p class="help">운동 탭에서 첫 세트를 해 보세요.</p>'}</section>
+  <section class="card"><div class="lbl"><span>백업</span><span>기록은 이 폰에만 저장돼요</span></div>
+   <p class="help">폰을 바꾸거나 사파리 기록을 지우기 전에 백업을 복사해 메모장에 붙여 두세요.</p>
+   <div class="acts"><button class="btn" id="bkC">백업 복사</button><button class="btn" id="bkI">백업 붙여넣기</button></div></section>`;
+  $('mA').onclick=()=>{const n=parseInt($('mN').value,10),d=$('mD').value||ymd(Date.now());if(!(n>0)){toast('개수를 적어 주세요');return;}
+    DB.log.push({id:Date.now().toString(36),d,t:new Date(d+'T12:00').getTime(),ex:$('mE').value,mode:'manual',n,dur:0});save();render();toast('기록했어요');};
+  $('bkC').onclick=async()=>{const txt=JSON.stringify({app:'hangae',v:1,at:Date.now(),log:DB.log,exs:DB.exs});
+    try{await navigator.clipboard.writeText(txt);toast('복사했어요. 메모장에 붙여 두세요');}catch(e){dialog(`<h3>백업</h3><p class="help">아래 글을 길게 눌러 전체 선택 후 복사하세요.</p><textarea class="txt" rows="6" readonly>${esc(txt)}</textarea><div class="acts"><button class="btn pri" data-close>닫기</button></div>`,()=>{});}};
+  $('bkI').onclick=()=>dialog(`<h3>백업 붙여넣기</h3><p class="help">복사해 둔 백업 글을 붙여 넣으면 지금 기록에 합쳐져요(겹치는 건 한 번만).</p><textarea class="txt" id="bkT" rows="6"></textarea><div class="acts"><button class="btn" data-close>취소</button><button class="btn pri" id="bkG">합치기</button></div>`,ov=>{
+    $('bkG').onclick=()=>{try{const d=JSON.parse($('bkT').value);if(!d||!Array.isArray(d.log))throw 0;let add=0;const ids=new Set(DB.log.map(x=>x.id));
+      for(const x of d.log)if(x&&x.id&&!ids.has(x.id)&&x.n>0){DB.log.push(x);add++;}
+      for(const e of(d.exs||[]))if(e&&e.k&&!DB.exs.some(z=>z.k===e.k))DB.exs.push(e);
+      save();ov.remove();render();toast(add+'개 세트를 합쳤어요');}catch(e){toast('백업 글이 아니에요. 전체를 붙여 넣었는지 확인해 주세요');}};});
   v.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.arm){DB.log=DB.log.filter(x=>x.id!==b.dataset.del);save();render();return;}b.dataset.arm=1;b.textContent='정말?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='지우기';}},3000);});}
 
 /* ---------- 폭죽 ---------- */
