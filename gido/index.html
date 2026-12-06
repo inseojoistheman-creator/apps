@@ -49,6 +49,13 @@ textarea{min-height:140px;resize:vertical;line-height:1.7}
 .empty{text-align:center;color:var(--mute);padding:30px 10px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-size:14px;z-index:9;max-width:90vw}.toast[hidden]{display:none}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.rd .seg{display:flex;gap:6px;margin:6px 0}.rd .seg button{flex:1}
+select{font:inherit;font-size:16px;min-height:44px;background:var(--sf);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:0 14px}
+.vs{display:block;width:100%;text-align:left;border:2px solid transparent;background:none;border-radius:14px;padding:6px 10px;min-height:44px;line-height:1.75;font-size:17px;word-break:keep-all;overflow-wrap:anywhere}
+.vs sup{color:var(--gold);font-weight:700;margin-right:6px;font-size:12px}
+.vs.on{background:var(--gs);border-color:var(--g)}
+.qt{border-left:5px solid var(--gold);background:var(--sf2);border-radius:12px;padding:8px 12px;margin-top:8px;font-size:15px;line-height:1.7}.qt b{color:var(--gold);display:block;font-size:13px}
+.selbar{position:sticky;bottom:10px;background:var(--sf);border:2px solid var(--g);border-radius:20px;padding:10px 12px;margin-top:10px;box-shadow:0 4px 0 var(--sh)}
 </style>
 </head>
 <body>
@@ -60,7 +67,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   <h2>오늘 드린 기도</h2>
   <div class="chips" id="kinds"></div>
   <textarea id="tx" placeholder="마이크를 누르고 기도하거나, 직접 적는다. 말하는 대로 글이 쌓인다." aria-label="기도 내용"></textarea>
-  <div id="interim" aria-live="polite"></div>
+  <div id="att"></div><div id="interim" aria-live="polite"></div>
   <div class="row" style="margin-top:10px">
    <button class="mic" id="mic" aria-label="음성으로 기도 기록하기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg></button>
    <div style="flex:1"><div id="mstat" class="mute">마이크를 누르면 말하는 대로 적힌다.</div><div class="mute"><b id="timer" hidden style="color:var(--co)">0:00</b> <span id="cnt"></span></div></div>
@@ -69,6 +76,15 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   <details style="margin-top:6px"><summary>날짜·시간 바꾸기</summary><input type="datetime-local" id="when" aria-label="기도한 날짜와 시간"><div class="mute" style="margin-top:4px">비워 두면 저장하는 지금 시각으로 기록된다. 지난 기도를 적을 때 바꾼다.</div></details>
   <div class="row" style="margin-top:12px"><button class="btn pri" id="save" style="flex:1">기도 저장</button><button class="btn" id="clr">비우기</button></div>
  </div>
+
+ <details class="card rd" id="rdd"><summary style="font-family:'Jua',sans-serif;font-size:21px">말씀 보며 기도 <span class="mute" style="font-family:'Noto Sans KR';font-size:14px">잠언 · 전도서</span></summary>
+  <div class="seg"><button class="chip on" data-b="잠">잠언</button><button class="chip" data-b="전">전도서</button></div>
+  <div class="row"><button class="btn s" id="rdPrev" aria-label="이전 장">이전</button><select id="rdCh" aria-label="장 고르기"></select><button class="btn s" id="rdNext" aria-label="다음 장">다음</button><button class="btn s pri" id="rdToday">오늘의 잠언</button></div>
+  <input type="search" id="rdQ" placeholder="단어로 말씀 찾기 (예: 게으른, 지혜)" aria-label="말씀 검색" style="margin-top:8px">
+  <div id="rdBody" style="margin-top:8px"></div>
+  <div class="selbar" id="selbar" hidden><div id="selinfo" class="mute" style="margin-bottom:6px"></div><div class="row"><button class="btn pri s" id="selAdd">기도에 넣기</button><button class="btn s" id="selClr">선택 풀기</button></div></div>
+  <p class="mute sm" style="margin:10px 0 0">구절을 눌러 고르고 "기도에 넣기"를 누르면 위 기도 칸에 말씀이 인용으로 붙고, 저장하면 그 기도와 함께 기록된다. 본문은 개역한글이다.</p>
+ </details>
 
  <div class="card">
   <div class="stat"><div><b id="s1">0</b>연속 일수</div><div><b id="s2">0</b>이번 달 기도</div><div><b id="s3">0</b>전체 기록</div></div>
@@ -87,6 +103,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
  </div>
 </div>
 <div class="toast" id="toast" hidden></div>
+<script src="bible.js" defer></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -104,7 +121,7 @@ const dlabel=d=>{const x=new Date(d);return x.getFullYear()+'년 '+(x.getMonth()
 const tlabel=t=>{const x=new Date(t),h=x.getHours();return(h<12?'오전 ':'오후 ')+(h%12||12)+':'+String(x.getMinutes()).padStart(2,'0')};
 const loc=t=>{const x=new Date(t),p=n=>String(n).padStart(2,'0');return x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate())+'T'+p(x.getHours())+':'+p(x.getMinutes())};
 let tt=0;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
-let kind='간구',filt='',ans=0,qs='',editId='',delId='',startT=0;
+let att=[],kind='간구',filt='',ans=0,qs='',editId='',delId='',startT=0;
 // ---- voice (keeps listening: auto-restart, screen wake lock)
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,on=false,voiceMs=0,vs=0,lastInt='',rs=0,rt=0,wl=null,wantLock=true,tick=0;
 try{if(localStorage.getItem('gido-lock')==='0')wantLock=false}catch(e){}
@@ -129,13 +146,15 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on){lockO
 $('kinds').innerHTML=KINDS.map(k=>`<button class="chip" data-k="${k}">${k}</button>`).join('');
 function kindUI(){document.querySelectorAll('#kinds .chip').forEach(b=>b.classList.toggle('on',b.dataset.k===kind))}
 $('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;kindUI()};
-function draft(){try{localStorage.setItem('gido-draft',JSON.stringify({x:$('tx').value,k:kind,s:startT}))}catch(e){}cnt()}
+function draft(){try{localStorage.setItem('gido-draft',JSON.stringify({x:$('tx').value,k:kind,s:startT,q:att}))}catch(e){}cnt();attUI()}
+function attUI(){$('att').innerHTML=att.map((q,i)=>`<div class="qt"><b>${esc(q.r)}</b>${esc(q.t)} <button class="btn s" data-aq="${i}" style="margin-top:4px">빼기</button></div>`).join('')}
+$('att').onclick=e=>{const b=e.target.closest('[data-aq]');if(!b)return;att.splice(+b.dataset.aq,1);draft()};
 function cnt(){const n=$('tx').value.trim().length;$('cnt').textContent=n?n+'자':''}
 $('tx').oninput=()=>{if(!startT)startT=Date.now();draft()};
-$('clr').onclick=()=>{stopRec();$('tx').value='';startT=0;voiceMs=0;lastInt='';try{localStorage.removeItem('gido-draft')}catch(e){}cnt()};
-$('save').onclick=()=>{stopRec();const x=$('tx').value.trim();if(!x){toast('적힌 기도가 없다');return}
+$('clr').onclick=()=>{att=[];stopRec();$('tx').value='';startT=0;voiceMs=0;lastInt='';try{localStorage.removeItem('gido-draft')}catch(e){}cnt()};
+$('save').onclick=()=>{stopRec();const x=$('tx').value.trim();if(!x&&!att.length){toast('적힌 기도가 없다');return}
  const w=$('when').value,t=w?new Date(w).getTime():(startT||Date.now());
- S.e.unshift({id:uid(),t,x,k:kind,v:Math.round(voiceMs/1000),a:0});save();
+ S.e.unshift({id:uid(),t,x,k:kind,v:Math.round(voiceMs/1000),a:0,q:att});att=[];save();
  $('tx').value='';$('when').value='';startT=0;voiceMs=0;try{localStorage.removeItem('gido-draft')}catch(e){}cnt();render();toast('기도를 기록했다')};
 // ---- render
 function stats(){const days=new Set(S.e.map(e=>dk(e.t)));let n=0,d=new Date();if(!days.has(dk(d)))d.setDate(d.getDate()-1);while(days.has(dk(d))){n++;d.setDate(d.getDate()-1)}
@@ -143,11 +162,11 @@ function stats(){const days=new Set(S.e.map(e=>dk(e.t)));let n=0,d=new Date();if
  let h='';for(let i=27;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const k=dk(x);h+=`<i class="${days.has(k)?'on':''} ${i===0?'t':''}" title="${k}"></i>`}$('strip').innerHTML=h}
 function render(){stats();
  $('fk').innerHTML=['전체',...KINDS].map(k=>`<button class="chip ${((k==='전체'&&!filt&&!ans)||k===filt)&&!ans?'on':''}" data-f="${k}">${k}</button>`).join('')+`<button class="chip ${ans?'on':''}" data-f="응답">응답받음</button>`;
- let L=S.e.slice().sort((a,b)=>b.t-a.t);if(filt)L=L.filter(e=>e.k===filt);if(ans)L=L.filter(e=>e.a);if(qs)L=L.filter(e=>e.x.includes(qs));
+ let L=S.e.slice().sort((a,b)=>b.t-a.t);if(filt)L=L.filter(e=>e.k===filt);if(ans)L=L.filter(e=>e.a);if(qs)L=L.filter(e=>e.x.includes(qs)||(e.q||[]).some(q=>q.t.includes(qs)));
  if(!L.length){$('feed').innerHTML=`<div class="empty">${S.e.length?'조건에 맞는 기도가 없다.':'아직 기록이 없다. 오늘 첫 기도를 남겨 보자.'}</div>`;return}
  let h='',cur='';L.forEach(e=>{const d=dk(e.t);if(d!==cur){cur=d;const c=L.filter(x=>dk(x.t)===d).length;h+=`<div class="day">${dlabel(e.t)}<span>${c}번</span></div>`}
   const ed=editId===e.id;
-  h+=`<div class="ent"><div class="meta"><b>${tlabel(e.t)}</b><span class="tag">${esc(e.k)}</span>${e.a?`<span class="tag ans">응답받음 ${esc(e.ad||'')}</span>`:''}${e.v?`<span>음성 ${Math.floor(e.v/60)?Math.floor(e.v/60)+'분 ':''}${e.v%60}초</span>`:''}</div>${ed?`<textarea id="et">${esc(e.x)}</textarea>`:`<p>${esc(e.x)}</p>`}<div class="acts">${ed?`<button class="btn pri s" data-a="esave" data-i="${e.id}">저장</button><button class="btn s" data-a="ecancel">취소</button>`:`<button class="btn s" data-a="edit" data-i="${e.id}">수정</button><button class="btn s" data-a="ans" data-i="${e.id}">${e.a?'응답 취소':'응답받았다'}</button><button class="btn s" data-a="copy" data-i="${e.id}">복사</button><button class="btn s d" data-a="del" data-i="${e.id}">${delId===e.id?'정말 지울까':'지우기'}</button>`}</div></div>`});
+  h+=`<div class="ent"><div class="meta"><b>${tlabel(e.t)}</b><span class="tag">${esc(e.k)}</span>${e.a?`<span class="tag ans">응답받음 ${esc(e.ad||'')}</span>`:''}${e.v?`<span>음성 ${Math.floor(e.v/60)?Math.floor(e.v/60)+'분 ':''}${e.v%60}초</span>`:''}</div>${ed?`<textarea id="et">${esc(e.x)}</textarea>`:`${e.x?`<p>${esc(e.x)}</p>`:''}${(e.q||[]).map(q=>`<div class="qt"><b>${esc(q.r)}</b>${esc(q.t)}</div>`).join('')}`}<div class="acts">${ed?`<button class="btn pri s" data-a="esave" data-i="${e.id}">저장</button><button class="btn s" data-a="ecancel">취소</button>`:`<button class="btn s" data-a="edit" data-i="${e.id}">수정</button><button class="btn s" data-a="ans" data-i="${e.id}">${e.a?'응답 취소':'응답받았다'}</button><button class="btn s" data-a="copy" data-i="${e.id}">복사</button><button class="btn s d" data-a="del" data-i="${e.id}">${delId===e.id?'정말 지울까':'지우기'}</button>`}</div></div>`});
  $('feed').innerHTML=h}
 $('fk').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;if(f==='응답'){ans=ans?0:1;filt=''}else{ans=0;filt=f==='전체'?'':f}render()};
 $('q').oninput=e=>{qs=e.target.value.trim();render()};
@@ -159,15 +178,42 @@ $('feed').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.
  else if(a==='del'){if(delId===id){S.e=S.e.filter(z=>z.id!==id);delId='';save();render();toast('지웠다')}else{delId=id;render();setTimeout(()=>{if(delId===id){delId='';render()}},3000)}}};
 // ---- backup
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-$('exTxt').onclick=()=>{let cur='',o='기도 일지\n\n';S.e.slice().sort((a,b)=>a.t-b.t).forEach(e=>{const d=dk(e.t);if(d!==cur){cur=d;o+='\n'+dlabel(e.t)+'\n'+'-'.repeat(20)+'\n'}o+='['+tlabel(e.t)+'] ('+e.k+(e.a?', 응답받음':'')+')\n'+e.x+'\n\n'});dl('기도일지-'+dk(Date.now())+'.txt',o,'text/plain')};
+$('exTxt').onclick=()=>{let cur='',o='기도 일지\n\n';S.e.slice().sort((a,b)=>a.t-b.t).forEach(e=>{const d=dk(e.t);if(d!==cur){cur=d;o+='\n'+dlabel(e.t)+'\n'+'-'.repeat(20)+'\n'}o+='['+tlabel(e.t)+'] ('+e.k+(e.a?', 응답받음':'')+')\n'+(e.x?e.x+'\n':'')+(e.q||[]).map(q=>'「'+q.r+'」 '+q.t+'\n').join('')+'\n'});dl('기도일지-'+dk(Date.now())+'.txt',o,'text/plain')};
 $('exJson').onclick=()=>dl('기도일지-백업-'+dk(Date.now())+'.json',JSON.stringify(S),'application/json');
 $('imp').onclick=()=>$('impf').click();
 $('impf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),ids=new Set(S.e.map(x=>x.id));let n=0;(o.e||[]).forEach(x=>{if(x&&x.id&&x.x&&x.t&&!ids.has(x.id)){S.e.push(x);n++}});save();render();toast(n+'개를 불러왔다')}catch(err){toast('파일을 읽지 못했다')}};r.readAsText(f);e.target.value=''};
+
+// ---- reader (잠언·전도서, 개역한글)
+const BN={잠:'잠언',전:'전도서'};let rd={b:'잠',c:1,sel:[]};
+try{const r=JSON.parse(localStorage.getItem('gido-rd')||'null');if(r&&BN[r.b]){rd.b=r.b;rd.c=r.c||1}}catch(e){}
+const BK=()=>window.BIBLE&&window.BIBLE[rd.b];
+function rdSave(){try{localStorage.setItem('gido-rd',JSON.stringify({b:rd.b,c:rd.c}))}catch(e){}}
+function refOf(b,c,ns){ns=ns.slice().sort((a,b)=>a-b);const out=[];let i=0;while(i<ns.length){let j=i;while(j+1<ns.length&&ns[j+1]===ns[j]+1)j++;out.push(ns[i]===ns[j]?ns[i]:ns[i]+'-'+ns[j]);i=j+1}return b+' '+c+':'+out.join(',')}
+function rdDraw(){const bk=BK();if(!bk){$('rdBody').innerHTML='<div class="mute">말씀을 불러오는 중이다. 잠시 뒤 다시 연다.</div>';return}
+ $('rdCh').innerHTML=bk.map((_,i)=>`<option value="${i+1}" ${i+1===rd.c?'selected':''}>${BN[rd.b]} ${i+1}장</option>`).join('');
+ document.querySelectorAll('#rdd .seg button').forEach(b=>b.classList.toggle('on',b.dataset.b===rd.b));
+ $('rdToday').hidden=rd.b!=='잠';
+ const q=$('rdQ').value.trim();
+ if(q){const R=[];['잠','전'].forEach(b=>window.BIBLE[b].forEach((ch,ci)=>ch.forEach((t,vi)=>{if(t.includes(q))R.push([b,ci+1,vi+1,t])})));
+  $('rdBody').innerHTML=`<div class="mute">${R.length}개 찾았다${R.length>40?' (앞의 40개만)':''}</div>`+R.slice(0,40).map(r=>`<button class="vs" data-go="${r[0]},${r[1]},${r[2]}"><sup>${BN[r[0]]} ${r[1]}:${r[2]}</sup>${esc(r[3])}</button>`).join('');selUI();return}
+ $('rdBody').innerHTML=bk[rd.c-1].map((t,i)=>`<button class="vs ${rd.sel.includes(i+1)?'on':''}" data-v="${i+1}" aria-pressed="${rd.sel.includes(i+1)}"><sup>${i+1}</sup>${esc(t)}</button>`).join('');selUI()}
+function selUI(){const n=rd.sel.length;$('selbar').hidden=!n;if(n)$('selinfo').textContent=refOf(BN[rd.b],rd.c,rd.sel)+' 선택됨'}
+function rdGo(b,c,v){rd.b=b;rd.c=c;rd.sel=v?[v]:[];$('rdQ').value='';rdSave();rdDraw();if(v){const el=document.querySelector('.vs.on');el&&el.scrollIntoView({block:'center'})}}
+$('rdd').addEventListener('toggle',()=>{if($('rdd').open)rdDraw()});
+document.querySelector('#rdd .seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;rd.b=b.dataset.b;rd.c=1;rd.sel=[];rdSave();rdDraw()};
+$('rdCh').onchange=e=>{rd.c=+e.target.value;rd.sel=[];rdSave();rdDraw()};
+$('rdPrev').onclick=()=>{const n=BK().length;rd.c=rd.c>1?rd.c-1:n;rd.sel=[];rdSave();rdDraw()};
+$('rdNext').onclick=()=>{const n=BK().length;rd.c=rd.c<n?rd.c+1:1;rd.sel=[];rdSave();rdDraw()};
+$('rdToday').onclick=()=>rdGo('잠',new Date().getDate(),0);
+$('rdQ').oninput=rdDraw;
+$('rdBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){const [bk,c,v]=b.dataset.go.split(',');rdGo(bk,+c,+v);return}const n=+b.dataset.v;rd.sel=rd.sel.includes(n)?rd.sel.filter(x=>x!==n):[...rd.sel,n];rdDraw()};
+$('selClr').onclick=()=>{rd.sel=[];rdDraw()};
+$('selAdd').onclick=()=>{const bk=BK();if(!bk||!rd.sel.length)return;const ns=rd.sel.slice().sort((a,b)=>a-b);att.push({r:refOf(BN[rd.b],rd.c,ns),t:ns.map(n=>bk[rd.c-1][n-1]).join(' ')});rd.sel=[];if(!startT)startT=Date.now();draft();rdDraw();toast('기도에 넣었다. 위 기도 칸에서 이어 기도한다');window.scrollTo({top:0,behavior:'smooth'})};
 // ---- init
 $('today').textContent=dlabel(Date.now());
 const vi=Math.floor(Date.now()/864e5)%VERSES.length;$('verse').innerHTML=esc(VERSES[vi][0])+'<small>'+esc(VERSES[vi][1])+'</small>';
-try{const d=JSON.parse(localStorage.getItem('gido-draft')||'null');if(d&&d.x){$('tx').value=d.x;kind=d.k||kind;startT=d.s||0}}catch(e){}
-kindUI();setMic();cnt();render();
+try{const d=JSON.parse(localStorage.getItem('gido-draft')||'null');if(d&&(d.x||(d.q||[]).length)){$('tx').value=d.x||'';kind=d.k||kind;startT=d.s||0;att=d.q||[]}}catch(e){}
+kindUI();setMic();cnt();attUI();render();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
