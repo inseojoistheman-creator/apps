@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2F4A78"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<title>깨어 있는 하루</title>
+<style>
+:root{--bg:#F7F3EA;--sf:#fff;--tx:#23262E;--mu:#6B6F7A;--ln:#E3DCCB;--ac:#2F4A78;--go:#B7852B;--ok:#3C8D62;--gl:#FBF1D6}
+@media(prefers-color-scheme:dark){:root{--bg:#14171F;--sf:#1D212C;--tx:#EDEAE0;--mu:#9AA0AE;--ln:#2D3342;--ac:#8FAEE8;--go:#E0B45A;--ok:#6CC495;--gl:#2A2619}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,"Noto Sans KR",sans-serif;padding-bottom:90px}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font:800 22px "Noto Serif KR",serif;margin:6px 0 2px}h2{font:700 17px "Noto Serif KR",serif;margin:0 0 6px}
+.mu{color:var(--mu);font-size:14px}.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:12px 0}
+.vs{background:var(--gl);border-left:4px solid var(--go);padding:10px 12px;border-radius:6px;font-family:"Noto Serif KR",serif;font-size:15px}
+.vs small{display:block;color:var(--mu);margin-top:4px}
+button{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);padding:8px 14px;cursor:pointer}
+.big{width:100%;min-height:92px;font:800 22px "Noto Serif KR",serif;background:var(--ac);color:#fff;border:0;border-radius:18px;box-shadow:0 8px 24px rgba(47,74,120,.35)}
+.pri{background:var(--ac);color:#fff;border:0}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--sf);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;background:none;min-height:56px;font-weight:700;color:var(--mu)}nav button.on{color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
+.pg{display:none}.pg.on{display:block}
+.an{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px dashed var(--ln);width:100%;border-left:0;border-right:0;border-bottom:0;border-radius:0;background:none;text-align:left}
+.an i{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--ln)}.an.d i{background:var(--ok);border-color:var(--ok)}.an.d span{text-decoration:line-through;color:var(--mu)}
+.bar{height:14px;background:var(--ln);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);transition:width .4s}.bar i.over{background:#C2543D}
+#ov{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;overflow:auto;padding:20px 16px}#ov.on{display:block}
+#ov .in{max-width:520px;margin:0 auto;text-align:center}
+.orb{width:150px;height:150px;border-radius:50%;margin:24px auto;background:radial-gradient(circle at 35% 30%,#fff7,var(--ac));display:flex;align-items:center;justify-content:center;color:#fff;font:800 20px sans-serif}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}.opt b{display:block}.opt span{color:var(--mu);font-size:14px}
+.tm{font:800 54px "Noto Serif KR",serif;margin:16px 0}
+input[type=text],input[type=number]{font:inherit;width:100%;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx)}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:20}
+</style></head><body><main>
+<section class="pg on" id="p0">
+<h1>깨어 있는 하루</h1><div class="mu">"세월을 아끼라 때가 악하니라" · 엡 5:16</div>
+<div class="card"><div class="row sp"><b>오늘 스크롤</b><span id="tm" class="mu"></span></div><div class="bar" style="margin:8px 0"><i id="tb"></i></div><div class="mu" id="tmsg"></div></div>
+<button class="big" id="stop">스크롤 멈춤</button>
+<div class="mu" style="margin:6px 4px 12px">손이 폰으로 가려 할 때 누르세요. 30초 숨, 대신 할 일, 10분 버티기 순서예요.</div>
+<div class="card"><h2>방금 스크롤했어요</h2><div class="mu">솔직하게 적는 것이 첫 번째 절제예요. 몇 분 정도였나요?</div><div class="row" style="margin-top:8px" id="logb"></div></div>
+<div class="vs" id="vd"></div>
+<div class="card" id="aca"></div>
+</section>
+<section class="pg" id="p1">
+<h1>오늘의 닻</h1><div class="mu">폰 밖에 하루를 붙들어 줄 네 가지. 작게 해도 괜찮아요.</div>
+<div class="card" id="anc"></div>
+<div class="card"><h2>오늘 하루 감사 한 줄</h2><input type="text" id="note" placeholder="오늘 받은 것 하나"></div>
+<div class="card"><h2>하루 스크롤 한도</h2><div class="row"><input type="number" id="cap" style="width:6em" inputmode="numeric"><span class="mu">분 이하로 쓰기 (스마트폰 설정의 화면 시간과 맞춰 보세요)</span></div></div>
+</section>
+<section class="pg" id="p2">
+<h1>돌아봄</h1>
+<div class="card"><h2>최근 7일 스크롤 (분)</h2><div id="ch"></div><div class="mu" id="trd"></div></div>
+<div class="card" id="st"></div>
+<div class="card"><h2>알아 두면 좋은 것</h2><div class="mu" style="line-height:1.7">· 초기 수도자들은 무기력과 지루함을 '아케디아'라 불렀어요. 지루함은 죄가 아니라 신호예요. 신호를 듣고 몸을 움직이는 게 답이에요.<br>· 의지보다 환경이에요. 앱 알림 끄기, 충전기를 침대 밖에 두기, 홈 화면에서 앱 폴더 숨기기가 의지력 100번보다 효과가 커요.<br>· 이 앱은 다른 앱을 막지는 못해요. 막는 건 스마트폰의 화면 시간 설정과 부모님 비밀번호로 하세요.</div></div>
+</section>
+</main>
+<div id="ov"><div class="in" id="oi"></div></div>
+<nav id="nav"><button class="on" data-p="0">지금</button><button data-p="1">오늘</button><button data-p="2">돌아봄</button></nav>
+<script>
+const $=id=>document.getElementById(id),K='kkae-v1';
+const V=[['그러므로 너희가 어떻게 행할지를 자세히 주의하여 지혜 없는 자 같이 하지 말고 오직 지혜 있는 자 같이 하여 세월을 아끼라 때가 악하니라','엡 5:15-16'],['내 눈을 돌이켜 허탄한 것을 보지 말게 하시고 주의 길에서 나를 소생시키소서','시 119:37'],['모든 것이 내게 가하나 모든 것이 유익한 것은 아니요 모든 것이 내게 가하나 내가 아무 것에게도 얽매이지 아니하리라','고전 6:12'],['무엇에든지 참되며 경건하며 옳으며 정결하며 사랑할 만하며 칭찬할 만하며 무슨 덕이 있든지 무슨 기림이 있든지 이것들을 생각하라','빌 4:8 (줄임)'],['눈은 보아도 족하지 아니하며 귀는 들어도 차지 아니하는도다','전 1:8'],['우리에게 우리 날 계수함을 가르치사 지혜의 마음을 얻게 하소서','시 90:12'],['너희는 이 세대를 본받지 말고 오직 마음을 새롭게 함으로 변화를 받아','롬 12:2'],['너의 보물 있는 그곳에는 너의 마음도 있느니라','마 6:21']];
+const AN=['말씀과 기도 (한 장, 한 줄이라도)','운동 (푸시업 한 세트도 좋아요)','영어 (단어든 듣기든 15분)','밖에 나가기 (산책, 교회, 사람 만나기)'];
+const ACT=[['푸시업 · 턱걸이 한 세트','지금 바로 일어나서 한 세트. 몸이 움직이면 충동이 꺾여요.'],['영어 소리 내어 읽기','영어 문장이나 단어 10개를 소리 내어 읽기.'],['말씀 한 장 읽기','잠언이나 전도서 한 장. 읽고 한 줄만 기도.'],['밖에 10분 걷기','폰은 두고 나가기. 햇빛이 제일 빠른 리셋이에요.'],['기도 한 줄','"주님, 지금 내 마음은 ___입니다." 말하고 끝.'],['물 한 잔 + 샤워','몸의 상태를 바꾸면 마음이 따라와요.']];
+const WHY=['지루해서','외로워서','불안해서','피곤해서','미루고 싶어서','습관이라서'];
+const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let S=Object.assign({log:[],stops:[],days:{},cap:60},JSON.parse(localStorage.getItem(K)||'{}'));
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+const day=(k=dk(Date.now()))=>S.days[k]||(S.days[k]={a:[0,0,0,0],n:''});
+const mins=k=>S.log.filter(l=>dk(l.t)===k).reduce((a,l)=>a+l.m,0);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+function R(){const T=dk(Date.now()),m=mins(T),cap=S.cap;
+ $('tm').textContent=m+'분 / '+cap+'분';$('tb').style.width=Math.min(100,m/cap*100)+'%';$('tb').className=m>cap?'over':'';
+ $('tmsg').textContent=m===0?'아직 기록이 없어요. 오늘도 깨어 있어 봐요.':m<=cap?'한도 안이에요. 이대로 하루를 쓰세요.':'한도를 넘었어요. 괜찮아요. 폰을 내려놓고 닻 하나를 하세요.';
+ const v=V[new Date().getDate()%V.length];$('vd').innerHTML=esc(v[0])+'<small>'+v[1]+' (개역한글)</small>';
+ $('logb').innerHTML=[10,30,60,120].map(x=>`<button data-lg="${x}">${x>=60?x/60+'시간':x+'분'}</button>`).join('')+'<button data-lg="0">안 했어요</button>';
+ const d=day();$('anc').innerHTML=AN.map((a,i)=>`<button class="an ${d.a[i]?'d':''}" data-an="${i}"><i></i><span>${a}</span></button>`).join('');
+ $('note').value=d.n||'';$('cap').value=S.cap;
+ const ok=d.a.filter(Boolean).length;
+ $('aca').innerHTML=`<div class="row sp"><b>오늘의 닻</b><span class="mu">${ok}/4</span></div><div class="mu">${ok===0?'오늘 닻 탭에서 하나만 체크해도 시작이에요.':ok<4?'좋아요. 하나 더 해 볼까요?':'오늘 하루 폰 밖의 삶을 살았어요.'}</div>`;
+ // chart
+ const ds=[];for(let i=6;i>=0;i--){const t=new Date();t.setDate(t.getDate()-i);ds.push(dk(t))}
+ const mx=Math.max(S.cap,...ds.map(mins),1);
+ $('ch').innerHTML='<svg viewBox="0 0 280 110" width="100%" role="img" aria-label="최근 7일 스크롤 분">'+ds.map((k,i)=>{const h=mins(k)/mx*80;return`<rect x="${i*40+8}" y="${90-h}" width="26" height="${h}" rx="4" fill="${mins(k)>S.cap?'#C2543D':'var(--ac)'}"/><text x="${i*40+21}" y="106" text-anchor="middle" font-size="10" fill="var(--mu)">${k.slice(8)}</text><text x="${i*40+21}" y="${86-h}" text-anchor="middle" font-size="10" fill="var(--mu)">${mins(k)||''}</text>`}).join('')+`<line x1="0" x2="280" y1="${90-S.cap/mx*80}" y2="${90-S.cap/mx*80}" stroke="var(--go)" stroke-dasharray="4"/></svg>`;
+ const a=ds.slice(0,3).map(mins).reduce((x,y)=>x+y,0)/3,b=ds.slice(4).map(mins).reduce((x,y)=>x+y,0)/3;
+ $('trd').textContent=a===0&&b===0?'기록이 쌓이면 추세가 보여요.':b<a?'최근 3일이 처음 3일보다 하루 평균 '+Math.round(a-b)+'분 줄었어요.':'아직 줄지 않았어요. 매일 솔직히 적는 것부터가 진전이에요.';
+ const ok7=S.stops.filter(s=>s.ok).length,streak=(()=>{let n=0,t=new Date();if(!(S.days[dk(t)]&&S.days[dk(t)].a.some(Boolean)))t.setDate(t.getDate()-1);while(S.days[dk(t)]&&S.days[dk(t)].a.some(Boolean)){n++;t.setDate(t.getDate()-1)}return n})();
+ $('st').innerHTML=`<h2>쌓인 기록</h2><div class="row sp"><span>10분 버틴 횟수</span><b>${ok7}번</b></div><div class="row sp"><span>닻을 내린 연속 일수</span><b>${streak}일</b></div><div class="row sp"><span>멈춤을 누른 횟수</span><b>${S.stops.length}번</b></div>`}
+// stop flow
+let ST={};
+function ov(h){$('oi').innerHTML=h;$('ov').classList.add('on')}
+function cl(){$('ov').classList.remove('on');cancelAnimationFrame(ST.raf);clearInterval(ST.iv);ST={};R()}
+function breath(){const t0=Date.now();ST.t0=t0;(function f(){const e=(Date.now()-t0)/1000;if(!$('orbl')){return}const c=e%10,inh=c<4,s=inh?.8+.4*(c/4):1.2-.4*((c-4)/6);$('orb').style.transform=`scale(${s})`;$('orbl').textContent=inh?'들이쉬고 '+Math.ceil(4-c):'내쉬고 '+Math.ceil(10-c);if(e>=30){why();return}$('left').textContent=Math.ceil(30-e)+'초';ST.raf=requestAnimationFrame(f)})()}
+function s1(){ov(`<h2>먼저 숨부터</h2><div class="mu">30초만. 이 사이에 폰은 내려놓으세요.</div><div class="orb" id="orb"><span id="orbl"></span></div><div class="mu" id="left"></div><button onclick="cl()" style="margin-top:20px">그만둘래요</button>`);breath()}
+function why(){cancelAnimationFrame(ST.raf);ov(`<h2>지금 왜 폰이 당겨요?</h2><div class="mu">이유를 알면 반은 끝나요.</div><div class="row" style="justify-content:center;margin:14px 0">${WHY.map(w=>`<button class="chip" data-why="${w}">${w}</button>`).join('')}</div>`)}
+function acts(){ov(`<h2>대신 이걸 해요</h2><div class="mu">${ST.why}, 그렇군요. 몸을 쓰면 풀려요.</div>${ACT.map((a,i)=>`<button class="opt" data-act="${i}"><b>${a[0]}</b><span>${a[1]}</span></button>`).join('')}`)}
+function tmr(){const end=Date.now()+10*60000,a=ACT[ST.act];ov(`<h2>${a[0]}</h2><div class="mu">${a[1]}</div><div class="tm" id="tt">10:00</div><div class="mu">폰은 두고 하세요. 끝나면 알려 줘요.</div><button onclick="done(false)" style="margin-top:18px">폰 봤어요</button>`);ST.iv=setInterval(()=>{const l=Math.max(0,end-Date.now());if(!$('tt'))return;$('tt').textContent=Math.floor(l/60000)+':'+String(Math.floor(l/1000)%60).padStart(2,'0');if(l<=0){clearInterval(ST.iv);done(true)}},500)}
+function done(ok){clearInterval(ST.iv);S.stops.push({t:Date.now(),ok,why:ST.why,act:ST.act});save();const v=V[Math.floor(Math.random()*V.length)];ov(`<h2>${ok?'잘 버텼어요':'괜찮아요, 다시 하면 돼요'}</h2><div class="mu">${ok?'충동은 파도처럼 지나가요. 10분을 건너온 건 진짜 힘이에요.':'넘어져도 기록하고 다시 하는 사람이 변해요.'}</div><div class="vs" style="margin:16px 0;text-align:left">${esc(v[0])}<small>${v[1]}</small></div><button class="pri" onclick="cl()" style="width:100%">닫기</button>`)}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='stop')return s1();
+ if(t.dataset.p){document.querySelectorAll('.pg').forEach((x,i)=>x.classList.toggle('on',i==t.dataset.p));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===t));R();scrollTo(0,0)}
+ if(t.dataset.lg!==undefined){const m=+t.dataset.lg;if(m){S.log.push({t:Date.now(),m});toast(m+'분 기록했어요. 솔직해서 좋아요')}else toast('안 했다니 대단해요');save();R()}
+ if(t.dataset.an!==undefined){const d=day();d.a[t.dataset.an]^=1;save();R();if(d.a.every(Boolean))toast('네 가지를 다 했어요')}
+ if(t.dataset.why){ST.why=t.dataset.why;acts()}
+ if(t.dataset.act!==undefined){ST.act=+t.dataset.act;tmr()}});
+$('note').addEventListener('input',e=>{day().n=e.target.value;save()});
+$('cap').addEventListener('change',e=>{S.cap=Math.max(10,+e.target.value||60);save();R()});
+R();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
