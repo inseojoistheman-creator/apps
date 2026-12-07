@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1F6F8B"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<title>공부</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#111}
+#bar{position:fixed;top:0;left:0;right:0;height:48px;display:flex;align-items:stretch;background:#1F6F8B;color:#fff;padding-top:env(safe-area-inset-top);box-sizing:content-box;z-index:5}
+#tabs{flex:1;display:flex;overflow-x:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:1 0 auto;min-width:64px;border:0;background:none;color:#fff;opacity:.65;font:700 14px -apple-system,"Noto Sans KR",sans-serif;padding:0 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+#tabs button.on{opacity:1;box-shadow:inset 0 -3px 0 #fff}
+#op{width:48px;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-size:18px;opacity:.8}
+.fr{position:fixed;top:calc(48px + env(safe-area-inset-top));left:0;right:0;bottom:0;width:100%;height:calc(100% - 48px - env(safe-area-inset-top));border:0;background:#fff;display:none}.fr.on{display:block}
+</style></head><body>
+<div id="bar"><div id="tabs"></div><a id="op" target="_blank" rel="noopener" aria-label="새 창으로 열기">&#8599;</a></div>
+<script>
+const T=[["처음 글자", "../hanja/"], ["홈스카", "../homesca/"], ["공부 CCTV", "../cctv/"]],K='hub-study';let cur=0;
+const tabs=document.getElementById('tabs');
+T.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x[0];b.onclick=()=>go(i);tabs.appendChild(b)});
+function go(i){cur=i;localStorage.setItem(K,i);[...tabs.children].forEach((b,j)=>b.classList.toggle('on',j===i));
+ document.querySelectorAll('.fr').forEach(f=>f.classList.remove('on'));
+ let f=document.getElementById('f'+i);if(!f){f=document.createElement('iframe');f.id='f'+i;f.className='fr';f.src=T[i][1];f.allow='microphone; clipboard-write; fullscreen';document.body.appendChild(f)}
+ f.classList.add('on');document.getElementById('op').href=T[i][1];document.title=T[i][0];tabs.children[i].scrollIntoView({inline:'center',block:'nearest'})}
+go(Math.min(T.length-1,+(location.hash.slice(1)||localStorage.getItem(K)||0)));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

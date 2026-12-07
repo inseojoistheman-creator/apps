@@ -1,0 +1,1 @@
+{"name": "성장", "short_name": "성장", "start_url": "./index.html", "display": "standalone", "background_color": "#B7852B", "theme_color": "#B7852B", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}]}

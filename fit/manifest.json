@@ -1,0 +1,1 @@
+{"name": "운동", "short_name": "운동", "start_url": "./index.html", "display": "standalone", "background_color": "#B0432F", "theme_color": "#B0432F", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}]}

@@ -1,0 +1,1 @@
+{"name": "목소리", "short_name": "목소리", "start_url": "./index.html", "display": "standalone", "background_color": "#6A4C93", "theme_color": "#6A4C93", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}]}
