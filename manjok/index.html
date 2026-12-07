@@ -10,41 +10,54 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>만족 장부</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@500;700;900&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#FBF6EC,#171513);--sf:light-dark(#fff,#221F1C);--sf2:light-dark(#F5EBD9,#2E2A26);--ink:light-dark(#2F2823,#F4ECE2);--mute:light-dark(#7A6A5C,#B9A99A);--line:light-dark(#EBDDC6,#413A33);--g:light-dark(#2E7D5B,#7ED6A9);--gs:light-dark(#DDF3E6,#1F3A2E);--gi:light-dark(#fff,#0C2216);--co:light-dark(#C8402A,#FF8B72);--gold:light-dark(#9A6A00,#E0B45A)}
+:root{color-scheme:light dark;--bg:light-dark(#F6EFDD,#0F1220);--sf:light-dark(#FFFCF4,#171B2D);--sf2:light-dark(#EFE5CC,#222744);--ink:light-dark(#2A2438,#EFE9D8);--mute:light-dark(#6E6478,#A9A3B8);--line:light-dark(#DCCB9F,#353B5E);--g:light-dark(#2A3F7A,#A9BDF3);--gs:light-dark(#E3E8F6,#202A4D);--gi:light-dark(#FFFFFF,#0E1430);--co:light-dark(#8E2F3B,#EE98A3);--cs:light-dark(#F5E1E3,#3D2029);--gold:light-dark(#A87A1E,#E0B45A);--gl:light-dark(#FBF1D5,#3A3118)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);background-image:radial-gradient(ellipse 90% 45% at 50% -8%,light-dark(rgba(168,122,30,.16),rgba(224,180,90,.12)),transparent);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
-button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offset:2px}
-.wrap{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-h1{margin:0;font-size:30px;font-weight:900;color:var(--g);line-height:1.1}h2{margin:0 0 8px;font-size:19px;font-weight:900}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.serif,h1,h2{font-family:"Noto Serif KR",serif}
+h1{margin:0;font-size:28px;font-weight:900;color:var(--g);line-height:1.15;letter-spacing:.02em}
+h2{margin:0 0 8px;font-size:18px;font-weight:700;color:var(--ink)}
+.head{text-align:center;padding:6px 0 4px}.head svg{width:34px;height:44px;display:block;margin:0 auto 4px}
+.sub{color:var(--gold);font:700 13px "Noto Serif KR",serif;letter-spacing:.12em}
 .mute{color:var(--mute);font-size:14px}
-.card{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.orn{display:flex;align-items:center;gap:10px;margin:10px 0 14px;color:var(--gold)}.orn:before,.orn:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}.orn:after{background:linear-gradient(270deg,transparent,var(--gold))}.orn svg{width:14px;height:18px}
+.vs0{text-align:center;font:500 15px/1.8 "Noto Serif KR",serif;color:var(--ink);margin:0 4px}.vs0 small{display:block;color:var(--gold);font-size:13px;margin-top:2px}
+.nav{display:flex;border-bottom:1px solid var(--line);margin:6px 0 14px}.nav button{flex:1;border:0;background:none;font:700 15px "Noto Serif KR",serif;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}.nav button.on{color:var(--g);border-bottom-color:var(--gold)}
+.card{position:relative;background:var(--sf);border:1px solid var(--line);outline:1px solid color-mix(in srgb,var(--gold) 40%,transparent);outline-offset:-5px;border-radius:6px;padding:18px 18px;margin-bottom:14px}
+.num0{font:700 12px "Noto Serif KR",serif;color:var(--gold);letter-spacing:.16em;margin-bottom:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}
-.btn{border:1px solid var(--line);background:var(--sf2);border-radius:12px;padding:8px 16px;font-weight:700}.btn.pri{background:var(--g);color:var(--gi);border-color:var(--g)}.btn.s{padding:4px 12px;font-size:14px;min-height:36px}.btn.co{background:var(--co);color:#fff;border-color:var(--co)}
-input[type=text],input[type=number]{font:inherit;font-size:16px;width:100%;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
-.bar{height:12px;border-radius:99px;background:var(--sf2);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--g)}.bar.over i{background:var(--co)}
-.num{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.num button{border:1px solid var(--line);background:var(--sf);border-radius:10px;font-weight:700;font-size:17px}.num button.on{background:var(--g);color:var(--gi);border-color:var(--g)}
-.verdict{border-radius:14px;padding:10px 14px;margin-top:10px;font-size:15px}.v-ok{background:var(--gs)}.v-warn{background:light-dark(#FFF1CC,#4A3B14)}.v-stop{background:light-dark(#FBE0DA,#4A2A25)}
-.verse{border-left:5px solid var(--gold);background:var(--sf2);border-radius:12px;padding:10px 14px;margin:8px 0;font-size:15px;line-height:1.7}.verse small{display:block;color:var(--mute);margin-top:2px}
-.li{padding:8px 0;border-bottom:1px dashed var(--line)}.li:last-child{border:0}
-.chip{border:1px solid var(--line);background:var(--sf);border-radius:999px;padding:6px 12px;font-size:14px}
-.sc{display:inline-block;min-width:1.8em;text-align:center;border-radius:8px;padding:0 6px;font-weight:900;background:var(--sf2)}.sc.lo{background:light-dark(#FBE0DA,#4A2A25);color:var(--co)}.sc.hi{background:var(--gs);color:var(--g)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;z-index:9;max-width:90vw}.toast[hidden]{display:none}
+.btn{border:1px solid var(--line);background:var(--sf2);border-radius:6px;padding:8px 16px;font-weight:700}.btn.pri{background:var(--g);color:var(--gi);border-color:var(--g)}.btn.s{padding:4px 12px;font-size:14px;min-height:36px}.btn.co{background:var(--co);color:#fff;border-color:var(--co)}.btn.gl{background:var(--gl);border-color:var(--gold);color:var(--ink)}
+input[type=text],input[type=number],textarea{font:inherit;font-size:16px;width:100%;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+.bar{height:10px;border-radius:99px;background:var(--sf2);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--gold))}.bar.over i{background:var(--co)}
+.num{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.num button{border:1px solid var(--line);background:var(--sf);border-radius:6px;font-weight:700;font-size:17px}.num button:hover{border-color:var(--gold)}
+.verdict{border-radius:6px;padding:10px 14px;margin-top:10px;font-size:15px;border-left:4px solid}.v-ok{background:var(--gs);border-color:var(--g)}.v-warn{background:var(--gl);border-color:var(--gold)}.v-stop{background:var(--cs);border-color:var(--co)}
+.verse{border-left:3px solid var(--gold);background:var(--sf2);border-radius:4px;padding:12px 16px;margin:8px 0;font:500 16px/1.85 "Noto Serif KR",serif}.verse small{display:block;color:var(--gold);margin-top:2px;font-size:13px}
+.li{padding:10px 0;border-bottom:1px dashed var(--line)}.li:last-child{border:0}
+.chip{border:1px solid var(--line);background:var(--sf);border-radius:999px;padding:6px 14px;font-size:14px}.chip.on{background:var(--g);color:var(--gi);border-color:var(--g)}
+.sc{display:inline-block;min-width:1.8em;text-align:center;border-radius:4px;padding:0 6px;font-weight:900;background:var(--sf2)}.sc.lo{background:var(--cs);color:var(--co)}.sc.hi{background:var(--gs);color:var(--g)}
+.pray{background:var(--gl);border:1px solid var(--gold);border-radius:6px;padding:10px 14px;margin:8px 0;font:500 15px/1.8 "Noto Serif KR",serif}
+.w{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:10px;background:var(--sf)}.w.ready{border-color:var(--gold);background:var(--gl)}.w.done{opacity:.6}
+.tag{font-size:13px;font-weight:700;border-radius:4px;padding:0 8px;background:var(--gs);color:var(--g)}.tag.rd{background:var(--gl);color:var(--gold)}.tag.dn{background:var(--sf2);color:var(--mute)}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:4px 0;font-size:15px}.ck input{width:22px;height:22px;accent-color:var(--g);flex:none;margin-top:3px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;font-size:14px;z-index:9;max-width:90vw}.toast[hidden]{display:none}
+.pg{display:none}.pg.on{display:block}
 </style>
 </head>
 <body>
 <div class="wrap">
- <h1>만족 장부</h1>
- <div class="mute" style="margin-bottom:12px">사기 전에 확인하고, 산 뒤에 점수를 매긴다. 수고의 보람과 나란히 놓고 본다.</div>
- <div class="card" id="bud"></div>
- <div class="card" id="chk"></div>
- <div class="card" id="rate"></div>
- <div class="card" id="work"></div>
- <div class="card" id="cmp"></div>
- <div class="card" id="vs"></div>
- <div class="card"><h2>보관</h2><div class="row"><button class="btn s" id="ex">백업 받기</button><button class="btn s" id="imp">불러오기</button><input type="file" id="impf" accept=".json" hidden></div><div class="mute" style="margin-top:6px">기록은 이 기기 브라우저에만 저장된다.</div></div>
+ <div class="head"><svg viewBox="0 0 34 44" aria-hidden="true"><path d="M14 2h6v13h12v6H20v21h-6V21H2v-6h12z" fill="none" stroke="currentColor" style="color:var(--gold)" stroke-width="2" stroke-linejoin="round"/></svg><h1>청지기의 장부</h1><div class="sub">만족 장부</div></div>
+ <div class="orn"><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M5.5 1h3v5H13v3H8.5v8h-3V9H1V6h4.5z" fill="currentColor"/></svg></div>
+ <p class="vs0">청지기에게 구할 것은 충성이니라<small>고린도전서 4:2</small></p>
+ <div class="nav" id="nav"><button class="on" data-p="a">장부</button><button data-p="b">사고 싶은 것</button><button data-p="c">돌아봄</button></div>
+ <section class="pg on" id="pa"><div class="card" id="bud"></div><div class="card" id="chk"></div><div class="card" id="rate"></div></section>
+ <section class="pg" id="pb"><div class="card" id="wish"></div></section>
+ <section class="pg" id="pc"><div class="card" id="work"></div><div class="card" id="cmp"></div><div class="card" id="vs"></div>
+  <div class="card"><h2>보관</h2><div class="row"><button class="btn s" id="ex">백업 받기</button><button class="btn s" id="imp">불러오기</button><input type="file" id="impf" accept=".json" hidden></div><div class="mute" style="margin-top:6px">기록은 이 기기 브라우저에만 저장된다.</div></div></section>
 </div>
 <div class="toast" id="toast" hidden></div>
 <script>
@@ -55,9 +68,9 @@ const won=n=>Math.round(n||0).toLocaleString('ko-KR')+'원';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const pad=n=>String(n).padStart(2,'0');
 const dk=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-const DEF={buys:[],skips:[],work:[],budget:20000};
+const DEF={buys:[],skips:[],work:[],wish:[],give:[],budget:20000,cool:7};
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('manjok-v1')||'{}'))}catch(e){S=Object.assign({},DEF)}
-['buys','skips','work'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});
+['buys','skips','work','wish','give'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});
 const save=()=>{try{localStorage.setItem('manjok-v1',JSON.stringify(S))}catch(e){toast('저장 공간이 막혀 있다. 백업을 받아 두자')}};
 let tt=0;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2400)}
 const norm=s=>s.trim().replace(/\s+/g,' ').toLowerCase();
@@ -70,32 +83,59 @@ function hist(name){const k=norm(name);const L=S.buys.filter(b=>norm(b.n)===k).s
 function grad(h){return h.last3.length===3&&h.last3.every(x=>x<=5)}
 function gradUntil(h){const lastT=h.R.length?h.R[h.R.length-1].t:0;return lastT+60*864e5}
 let editB=false;
-function rBud(){const ws=wkStart(),sp=S.buys.filter(b=>b.t>=ws).reduce((a,b)=>a+(b.p||0),0),left=S.budget-sp,pc=Math.min(100,sp/Math.max(1,S.budget)*100),sv=S.skips.reduce((a,b)=>a+(b.p||0),0);
- $('bud').innerHTML=`<div class="row sp"><h2 style="margin:0">이번 주 즐거움 예산</h2><button class="btn s" id="bset">${editB?'닫기':'금액 바꾸기'}</button></div>${editB?`<div class="row" style="margin:6px 0"><input type="number" inputmode="numeric" id="bin" value="${S.budget}" style="width:9em"><button class="btn pri s" id="bok">저장</button></div>`:''}<div class="row sp"><span class="mute">쓴 돈 ${won(sp)} / ${won(S.budget)}</span><b style="font-size:22px;color:${left<0?'var(--co)':'var(--g)'}">${left<0?'초과 '+won(-left):won(left)+' 남음'}</b></div><div class="bar ${left<0?'over':''}"><i style="width:${pc}%"></i></div><div class="mute">예산 안에서는 마음 편히 즐긴다. 즐거움은 선물이다. 참은 돈은 지금까지 <b>${won(sv)}</b>.</div>`}
+function rBud(){const ws=wkStart(),sp=S.buys.filter(b=>b.t>=ws).reduce((a,b)=>a+(b.p||0),0),left=S.budget-sp,pc=Math.min(100,sp/Math.max(1,S.budget)*100),sv=S.skips.reduce((a,b)=>a+(b.p||0),0),gv=S.give.filter(g=>g.t>=ws).reduce((a,g)=>a+g.p,0);
+ $('bud').innerHTML=`<div class="num0">하나</div><div class="row sp"><h2 style="margin:0">맡겨 주신 이번 주</h2><button class="btn s" id="bset">${editB?'닫기':'금액 바꾸기'}</button></div>${editB?`<div class="row" style="margin:6px 0"><input type="number" inputmode="numeric" id="bin" value="${S.budget}" style="width:9em"><button class="btn pri s" id="bok">저장</button></div>`:''}<div class="row sp"><span class="mute">쓴 것 ${won(sp)} / 즐거움 예산 ${won(S.budget)}</span><b style="font-size:22px;font-family:'Noto Serif KR',serif;color:${left<0?'var(--co)':'var(--g)'}">${left<0?'초과 '+won(-left):won(left)+' 남음'}</b></div><div class="bar ${left<0?'over':''}"><i style="width:${pc}%"></i></div><div class="mute">예산 안에서 누리는 것은 선물이다. 감사함으로 누린다. 참은 돈 <b>${won(sv)}</b>.</div><div class="orn" style="margin:10px 0"><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M5.5 1h3v5H13v3H8.5v8h-3V9H1V6h4.5z" fill="currentColor"/></svg></div><div class="row sp"><span>이번 주 나눔 <b>${won(gv)}</b></span><span class="row"><input type="number" inputmode="numeric" id="gin" placeholder="원" style="width:6.5em"><button class="btn s" id="gok">나눔 기록</button></span></div><div class="mute">받은 것의 일부를 흘려보내는 것도 청지기의 일이다.</div>`}
 function verdict(name){const h=name.trim()?hist(name):null;if(!h)return'';let v='';
- if(!h.n)v=`<div class="verdict v-ok">처음 사는 것이다. 사고 나서 꼭 점수를 매긴다.</div>`;
+ if(!h.n)v=`<div class="verdict v-ok">처음 사는 것이다. 사고 나서 감사하며 점수를 매긴다.</div>`;
  else{const g=grad(h),left=Math.ceil((gradUntil(h)-Date.now())/864e5);
   v=g&&left>0?`<div class="verdict v-stop"><b>졸업한 메뉴다.</b> 최근 3번 모두 만족이 5점 이하였다. ${left}일 동안 쉰다. 같은 돈으로 아래 만족 순위의 높은 것을 고른다.</div>`:h.av!=null&&h.av<=5&&h.R.length>=2?`<div class="verdict v-warn"><b>평균 ${f1(h.av)}점이다.</b> ${h.n}번 사서 ${won(h.sum)}을 썼다. 한 번 더 사도 같을 가능성이 높다. 사기 전에 10분만 기다려 본다.</div>`:h.av==null?`<div class="verdict v-warn">${h.n}번 샀는데 점수를 아직 안 매겼다. 먼저 점수를 매긴다.</div>`:`<div class="verdict v-ok">지금까지 ${h.n}번, 평균 ${f1(h.av)}점. 만족이 괜찮았던 것이다.</div>`;
   v+=`<div class="mute" style="margin-top:6px">기록 ${h.n}번 · 합계 ${won(h.sum)} · 최근 점수 ${h.R.slice(-5).map(b=>sc(b.r)).join(' ')||'아직 없음'}</div>`}
  return v}
-function rChk(){const names=[...new Set(S.buys.map(b=>b.n))];
- $('chk').innerHTML=`<h2>사기 전에 확인</h2><input type="text" id="cn" list="nl" placeholder="무엇을 사려고 해? (예: 아샤추)" autocomplete="off"><datalist id="nl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><div id="vd"></div><div class="row" style="margin-top:10px"><input type="number" inputmode="numeric" id="cp" placeholder="가격(원)" style="width:9em"><button class="btn pri" id="buy">샀다 (기록)</button><button class="btn" id="skip">참았다</button></div>`;
- $('cn').oninput=e=>{$('vd').innerHTML=verdict(e.target.value)};
- $('buy').onclick=()=>{const n=$('cn').value.trim(),p=+$('cp').value||0;if(!n){toast('이름을 적는다');return}S.buys.push({id:uid(),t:Date.now(),n,p,r:null});save();renderAll();toast('기록했다. 다 먹은 뒤에 점수를 매기자')};
+function wmatch(n){const k=norm(n);return k?S.wish.find(w=>w.st==='wait'&&norm(w.n)===k):null}
+function rChk(){const names=[...new Set([...S.buys.map(b=>b.n),...S.wish.filter(w=>w.st==='wait').map(w=>w.n)])];
+ $('chk').innerHTML=`<div class="num0">둘</div><h2>사기 전에 묻는다</h2><div class="pray">주님, 이것을 구하는 제 마음을 보십시오.<br>필요입니까, 갈망입니까? 이미 주신 것으로 족하지 않습니까?</div><input type="text" id="cn" list="nl" placeholder="무엇을 사려고 해? (예: 아샤추)" autocomplete="off"><datalist id="nl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><div id="vd"></div><div class="row" style="margin-top:10px"><input type="number" inputmode="numeric" id="cp" placeholder="가격(원)" style="width:9em"><button class="btn pri" id="buy">샀다 (기록)</button><button class="btn" id="skip">참았다</button></div>`;
+ $('cn').oninput=e=>{const w=wmatch(e.target.value);$('vd').innerHTML=(w?`<div class="verdict v-warn"><b>사고 싶은 것 목록에 있다.</b> ${wleft(w)>0?wleft(w)+'일 더 기도하며 기다리는 중이다.':'기다림이 끝났다. 목록에서 판단한다.'}</div>`:'')+verdict(e.target.value)};
+ $('buy').onclick=()=>{const n=$('cn').value.trim(),p=+$('cp').value||0;if(!n){toast('이름을 적는다');return}S.buys.push({id:uid(),t:Date.now(),n,p,r:null});save();renderAll();toast('기록했다. 감사하며 누리고, 다 쓴 뒤에 점수를 매기자')};
  $('skip').onclick=()=>{const n=$('cn').value.trim(),p=+$('cp').value||0;if(!n){toast('이름을 적는다');return}S.skips.push({id:uid(),t:Date.now(),n,p});save();renderAll();toast('참았다. '+won(p)+'을 지켰다')}}
 function rRate(){const U=S.buys.filter(b=>b.r==null).sort((a,b)=>b.t-a.t);
- $('rate').innerHTML=`<h2>만족 점수 매기기 ${U.length?`<span class="mute">${U.length}</span>`:''}</h2>`+(U.length?`<div class="mute" style="margin-bottom:6px">다 먹고 나서 솔직하게. 1은 별로, 10은 꼭 다시 사고 싶다.</div>`+U.slice(0,5).map(b=>`<div class="li"><div class="row sp"><b>${esc(b.n)}</b><span class="mute">${won(b.p)} · ${new Date(b.t).getMonth()+1}/${new Date(b.t).getDate()}</span></div><div class="num" style="margin-top:6px">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-r="${n}" data-i="${b.id}">${n}</button>`).join('')}</div></div>`).join(''):'<div class="mute">매길 것이 없다. 산 것은 먹고 나서 여기서 점수를 준다.</div>')}
+ $('rate').innerHTML=`<div class="num0">셋</div><h2>누린 뒤에 돌아본다 ${U.length?`<span class="mute">${U.length}</span>`:''}</h2>`+(U.length?`<div class="mute" style="margin-bottom:6px">다 누리고 나서 솔직하게. 1은 별로, 10은 감사가 넘친다.</div>`+U.slice(0,5).map(b=>`<div class="li"><div class="row sp"><b>${esc(b.n)}</b><span class="mute">${won(b.p)} · ${new Date(b.t).getMonth()+1}/${new Date(b.t).getDate()}</span></div><div class="num" style="margin-top:6px">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-r="${n}" data-i="${b.id}">${n}</button>`).join('')}</div></div>`).join(''):'<div class="mute">매길 것이 없다. 산 것은 누린 뒤에 여기서 점수를 준다.</div>')}
 function rWork(){const ws=wkStart(),L=S.work.filter(w=>w.t>=ws).sort((a,b)=>b.t-a.t),QUICK=['운동','발성 연습','공부·독서','영어','섬김·봉사'];
- $('work').innerHTML=`<h2>수고의 보람</h2><div class="mute" style="margin-bottom:6px">오늘 한 수고를 적고, 끝난 뒤의 보람을 점수로 남긴다.</div><div class="row" style="margin-bottom:6px">${QUICK.map(q=>`<button class="chip" data-q="${q}">${q}</button>`).join('')}</div><input type="text" id="wx" placeholder="무엇을 했어?"><div class="lbl mute" style="margin:8px 0 4px">보람</div><div class="num">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-w="${n}">${n}</button>`).join('')}</div>${L.length?`<div style="margin-top:10px">${L.slice(0,6).map(w=>`<div class="li row sp"><span>${esc(w.x)}</span><span>${sc(w.r)} <span class="mute">${new Date(w.t).getMonth()+1}/${new Date(w.t).getDate()}</span></span></div>`).join('')}</div>`:''}`}
+ $('work').innerHTML=`<div class="num0">수고</div><h2>수고의 보람</h2><div class="mute" style="margin-bottom:6px">오늘 한 수고를 적고, 끝난 뒤의 보람을 점수로 남긴다.</div><div class="row" style="margin-bottom:6px">${QUICK.map(q=>`<button class="chip" data-q="${q}">${q}</button>`).join('')}</div><input type="text" id="wx" placeholder="무엇을 했어?"><div class="lbl mute" style="margin:8px 0 4px">보람</div><div class="num">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-w="${n}">${n}</button>`).join('')}</div>${L.length?`<div style="margin-top:10px">${L.slice(0,6).map(w=>`<div class="li row sp"><span>${esc(w.x)}</span><span>${sc(w.r)} <span class="mute">${new Date(w.t).getMonth()+1}/${new Date(w.t).getDate()}</span></span></div>`).join('')}</div>`:''}`}
 function rCmp(){const ws=wkStart(),B=S.buys.filter(b=>b.t>=ws&&b.r!=null),W=S.work.filter(w=>w.t>=ws),ab=avg(B.map(b=>b.r)),aw=avg(W.map(w=>w.r)),all={};
  S.buys.filter(b=>b.r!=null).forEach(b=>{const k=norm(b.n);(all[k]=all[k]||{n:b.n,r:[],p:0}).r.push(b.r);all[k].p+=b.p||0});
  const rank=Object.values(all).map(x=>({n:x.n,a:avg(x.r),c:x.r.length,p:x.p})).sort((a,b)=>b.a-a.a);
  let msg='아직 비교할 기록이 모자란다.';if(ab!=null&&aw!=null)msg=aw>ab?`이번 주 수고의 보람(${f1(aw)})이 소비의 만족(${f1(ab)})보다 높았다. 전도서의 말처럼 수고에서 낙을 얻는 쪽이 더 잘 채운다.`:`이번 주는 소비 만족(${f1(ab)})이 수고 보람(${f1(aw)})보다 높거나 같았다. 보람 있는 수고를 하나 더 한다.`;
- $('cmp').innerHTML=`<h2>이번 주 비교</h2><div class="row"><div style="flex:1;text-align:center"><div class="mute">소비 만족</div><b style="font-size:28px;color:var(--co)">${f1(ab)}</b><div class="mute">${B.length}번</div></div><div style="flex:1;text-align:center"><div class="mute">수고 보람</div><b style="font-size:28px;color:var(--g)">${f1(aw)}</b><div class="mute">${W.length}번</div></div></div><p style="margin:8px 0">${msg}</p>${rank.length?`<h2 style="font-size:16px;margin-top:10px">만족 순위</h2><div class="mute" style="margin-bottom:4px">같은 돈이면 위에서 고른다.</div>${rank.slice(0,6).map(x=>`<div class="li row sp"><span>${esc(x.n)}</span><span>${sc(Math.round(x.a*10)/10)} <span class="mute">${x.c}번 · ${won(x.p)}</span></span></div>`).join('')}`:''}`}
+ $('cmp').innerHTML=`<div class="num0">비교</div><h2>이번 주 돌아봄</h2><div class="row"><div style="flex:1;text-align:center"><div class="mute">소비 만족</div><b style="font-size:28px;color:var(--co)">${f1(ab)}</b><div class="mute">${B.length}번</div></div><div style="flex:1;text-align:center"><div class="mute">수고 보람</div><b style="font-size:28px;color:var(--g)">${f1(aw)}</b><div class="mute">${W.length}번</div></div></div><p style="margin:8px 0">${msg}</p>${rank.length?`<h2 style="font-size:16px;margin-top:10px">만족 순위</h2><div class="mute" style="margin-bottom:4px">같은 돈이면 위에서 고른다.</div>${rank.slice(0,6).map(x=>`<div class="li row sp"><span>${esc(x.n)}</span><span>${sc(Math.round(x.a*10)/10)} <span class="mute">${x.c}번 · ${won(x.p)}</span></span></div>`).join('')}`:''}`}
 const VS=[['사람이 먹고 마시며 수고하는 가운데서 심령으로 낙을 누리게 하는 것보다 나은 것이 없나니 내가 이것도 본즉 하나님의 손에서 나는 것이로다','전도서 2:24','쓰는 것이 죄가 아니다. 먹고 마시는 즐거움도 선물이다. 문제는 선물을 주신 분을 지나 선물만 붙드는 것이다.'],['사람마다 먹고 마시는 것과 수고함으로 낙을 누리는 것이 하나님의 선물인 줄을 또한 알았도다','전도서 3:13','수고와 낙이 같이 간다. 수고한 뒤에 누리는 한 잔이 가장 달다.'],['은을 사랑하는 자는 은으로 만족함이 없고 풍부를 사랑하는 자는 소득으로 만족함이 없나니 이것도 헛되도다','전도서 5:10','더 사도 더 채워지지 않는다. 이 구조를 아는 것이 시작이다.'],['너희가 어찌하여 양식 아닌 것을 위하여 은을 달아 주며 … 배부르지 못할 것을 위하여 쓰느냐','이사야 55:2','만족이 없을 것을 알면서 또 쓰는 마음을 성경이 직접 묻는다.'],['이 물을 마시는 자마다 다시 목마르려니와 … 내가 주는 물을 마시는 자는 영원히 목마르지 아니하리니','요한복음 4:13-14','다시 목마른 것은 잘못이 아니라 신호다. 갈증의 진짜 답은 다른 곳에 있다.']];
-function rVs(){const i=Math.floor(Date.now()/864e5)%VS.length,v=VS[i];$('vs').innerHTML=`<h2>오늘의 말씀</h2><div class="verse">${esc(v[0])}<small>${esc(v[1])}</small></div><p class="mute" style="margin:0">${esc(v[2])}</p><button class="btn s" id="nv" style="margin-top:8px">다른 말씀</button>`;$('nv').onclick=()=>{$('vs').dataset.o=((+$('vs').dataset.o||0)+1);const j=(i+ +$('vs').dataset.o)%VS.length,w=VS[j];$('vs').querySelector('.verse').innerHTML=esc(w[0])+'<small>'+esc(w[1])+'</small>';$('vs').querySelector('p').textContent=w[2]}}
-function renderAll(){rBud();rChk();rRate();rWork();rCmp();rVs()}
-document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+function rVs(){const i=Math.floor(Date.now()/864e5)%VS.length,v=VS[i];$('vs').innerHTML=`<div class="num0">말씀</div><h2>오늘의 말씀</h2><div class="verse">${esc(v[0])}<small>${esc(v[1])}</small></div><p class="mute" style="margin:0">${esc(v[2])}</p><button class="btn s" id="nv" style="margin-top:8px">다른 말씀</button>`;$('nv').onclick=()=>{$('vs').dataset.o=((+$('vs').dataset.o||0)+1);const j=(i+ +$('vs').dataset.o)%VS.length,w=VS[j];$('vs').querySelector('.verse').innerHTML=esc(w[0])+'<small>'+esc(w[1])+'</small>';$('vs').querySelector('p').textContent=w[2]}}
+
+// ---- wish list (사고 싶은 것)
+let wedit='',wdel='';const wleft=w=>Math.max(0,Math.ceil((w.t+w.days*864e5-Date.now())/864e5));
+const WQ=['정말 필요한가? 없으면 어떤 문제가 생기나','이미 가진 것으로 대신할 수 없나','한 달 뒤에도 감사하며 쓸 것인가','이번 주 예산 안인가'];
+function rWish(){const W=S.wish,wait=W.filter(w=>w.st==='wait').sort((a,b)=>wleft(a)-wleft(b)),done=W.filter(w=>w.st!=='wait').sort((a,b)=>b.t-a.t),sum=wait.reduce((a,w)=>a+(w.p||0),0);
+ let h=`<div class="num0">구하는 것</div><h2>사고 싶은 것</h2><p class="mute" style="margin-top:0">갖고 싶은 것이 생기면 바로 사지 않고 여기에 적는다. 정한 날 동안 기도하며 기다린 뒤, 그때도 필요하면 산다. 구하되 서두르지 않는다.</p>`;
+ h+=`<div class="pray" style="margin-bottom:12px">"너희 구할 것을 감사함으로 하나님께 아뢰라" (빌 4:6)</div>`;
+ h+=`<input type="text" id="wn" placeholder="사고 싶은 것"><div class="row" style="margin:6px 0"><input type="number" inputmode="numeric" id="wp" placeholder="가격(원)" style="width:8em"><input type="text" id="ww" placeholder="왜 필요한가 (한 줄)" style="flex:1"></div><div class="row" style="margin-bottom:6px"><span class="mute">기다릴 날</span>${[3,7,14,30].map(d=>`<button class="chip ${S.cool===d?'on':''}" data-cool="${d}">${d}일</button>`).join('')}</div><button class="btn pri" id="wadd">목록에 적고 기도한다</button>`;
+ h+=`<div class="orn" style="margin:14px 0"><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M5.5 1h3v5H13v3H8.5v8h-3V9H1V6h4.5z" fill="currentColor"/></svg></div>`;
+ h+=wait.length?`<div class="row sp"><b>기다리는 중 ${wait.length}</b><span class="mute">합계 ${won(sum)}</span></div>`:'<div class="mute">아직 적은 것이 없다.</div>';
+ wait.forEach(w=>{const L=wleft(w),ed=wedit===w.id,c=WQ.filter((_,i)=>w.ck&&w.ck[i]).length;
+  h+=ed?`<div class="w"><input type="text" id="en" value="${esc(w.n)}"><div class="row" style="margin:6px 0"><input type="number" inputmode="numeric" id="ep" value="${w.p||''}" placeholder="가격" style="width:8em"><input type="number" inputmode="numeric" id="ed" value="${w.days}" style="width:6em" aria-label="기다릴 날"><span class="mute">일 기다림</span></div><input type="text" id="ey" value="${esc(w.why||'')}" placeholder="왜 필요한가"><div class="row" style="margin-top:8px"><button class="btn pri s" data-wsave="${w.id}">저장</button><button class="btn s" data-wcancel="1">취소</button></div></div>`
+  :`<div class="w ${L===0?'ready':''}"><div class="row sp"><b class="serif">${esc(w.n)}</b><span>${w.p?won(w.p):''}</span></div>${w.why?`<div class="mute">${esc(w.why)}</div>`:''}<div style="margin-top:6px">${L>0?`<span class="tag">${L}일 더 기다림</span>`:'<span class="tag rd">기다림이 끝났다</span>'} <span class="mute">${new Date(w.t).getMonth()+1}/${new Date(w.t).getDate()}에 적음</span></div>${L===0?`<div style="margin-top:8px">${WQ.map((q,i)=>`<label class="ck"><input type="checkbox" data-wck="${w.id}" data-i="${i}" ${w.ck&&w.ck[i]?'checked':''}><span>${q}</span></label>`).join('')}</div>`:''}<div class="row" style="margin-top:8px">${L===0?`<button class="btn ${c===WQ.length?'pri':''} s" data-wbuy="${w.id}">샀다${c<WQ.length?' (질문이 남았다)':''}</button>`:''}<button class="btn s" data-wlet="${w.id}">내려놓기</button><button class="btn s" data-wed="${w.id}">수정</button><button class="btn s" data-wdel="${w.id}">${wdel===w.id?'정말 지울까':'지우기'}</button></div></div>`});
+ if(done.length)h+=`<div class="orn" style="margin:14px 0"></div><b>지난 것 ${done.length}</b>`+done.slice(0,10).map(w=>`<div class="li row sp w done"><span class="serif">${esc(w.n)}</span><span><span class="tag ${w.st==='bought'?'':'dn'}">${w.st==='bought'?'샀다':'내려놓았다'}</span> <span class="mute">${w.p?won(w.p):''}</span></span></div>`).join('');
+ $('wish').innerHTML=h}
+function wclick(t){const d=t.dataset;
+ if(d.cool){S.cool=+d.cool;save();rWish();return true}
+ if(t.id==='wadd'){const n=$('wn').value.trim();if(!n){toast('무엇인지 적는다');return true}S.wish.push({id:uid(),n,p:+$('wp').value||0,why:$('ww').value.trim(),t:Date.now(),days:S.cool,st:'wait',ck:[]});save();renderAll();toast('적었다. '+S.cool+'일 기도하며 기다린다');return true}
+ if(d.wed){wedit=d.wed;rWish();return true}if(d.wcancel){wedit='';rWish();return true}
+ if(d.wsave){const w=S.wish.find(x=>x.id===d.wsave);w.n=$('en').value.trim()||w.n;w.p=+$('ep').value||0;w.days=Math.max(0,+$('ed').value||0);w.why=$('ey').value.trim();wedit='';save();renderAll();toast('고쳤다');return true}
+ if(d.wlet){const w=S.wish.find(x=>x.id===d.wlet);w.st='let';S.skips.push({id:uid(),t:Date.now(),n:w.n,p:w.p||0});save();renderAll();toast('내려놓았다. '+won(w.p)+'을 지켰다');return true}
+ if(d.wbuy){const w=S.wish.find(x=>x.id===d.wbuy);w.st='bought';S.buys.push({id:uid(),t:Date.now(),n:w.n,p:w.p||0,r:null});save();renderAll();toast('기록했다. 감사하며 쓰고 나중에 점수를 매기자');return true}
+ if(d.wdel){if(wdel===d.wdel){S.wish=S.wish.filter(x=>x.id!==d.wdel);wdel='';save();renderAll()}else{wdel=d.wdel;rWish();setTimeout(()=>{if(wdel===d.wdel){wdel='';rWish()}},3000)}return true}
+ return false}
+function renderAll(){rBud();rChk();rRate();rWish();rWork();rCmp();rVs()}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.wck){const w=S.wish.find(x=>x.id===t.dataset.wck);w.ck=w.ck||[];w.ck[+t.dataset.i]=t.checked?1:0;save();rWish()}});
+document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p'+b.dataset.p));window.scrollTo(0,0)};
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(wclick(t))return;if(t.id==='gok'){const v=+$('gin').value;if(v>0){S.give.push({id:uid(),t:Date.now(),p:v});save();rBud();toast('나눔을 기록했다')}return}
  if(t.dataset.r){const b=S.buys.find(x=>x.id===t.dataset.i);b.r=+t.dataset.r;save();const h=hist(b.n);renderAll();toast(grad(h)?'세 번 연속 5점 이하다. 이 메뉴는 졸업이다':'점수를 남겼다')}
  else if(t.dataset.q){$('wx').value=t.dataset.q;$('wx').focus()}
  else if(t.dataset.w){const x=$('wx').value.trim();if(!x){toast('무엇을 했는지 먼저 적는다');return}S.work.push({id:uid(),t:Date.now(),x,r:+t.dataset.w});save();renderAll();toast('수고를 기록했다')}
@@ -103,7 +143,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(t.id==='bok'){S.budget=Math.max(0,+$('bin').value||0);editB=false;save();rBud()}});
 $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='만족장부-백업.json';document.body.appendChild(a);a.click();a.remove()};
 $('imp').onclick=()=>$('impf').click();
-$('impf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);['buys','skips','work'].forEach(k=>{const ids=new Set(S[k].map(x=>x.id));(o[k]||[]).forEach(x=>{if(x&&x.id&&!ids.has(x.id))S[k].push(x)})});save();renderAll();toast('불러왔다')}catch(err){toast('파일을 읽지 못했다')}};r.readAsText(f);e.target.value=''};
+$('impf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);['buys','skips','work','wish','give'].forEach(k=>{const ids=new Set(S[k].map(x=>x.id));(o[k]||[]).forEach(x=>{if(x&&x.id&&!ids.has(x.id))S[k].push(x)})});save();renderAll();toast('불러왔다')}catch(err){toast('파일을 읽지 못했다')}};r.readAsText(f);e.target.value=''};
 renderAll();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
