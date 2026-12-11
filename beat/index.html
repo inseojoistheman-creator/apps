@@ -95,7 +95,7 @@ canvas.roll{display:block;width:100%;height:auto;background:#0A0910;border-radiu
     <div class="vu"><i id="vu"></i></div>
     <div class="stat"><div>길이<b id="sLen">0.0s</b></div><div>잡은 음<b id="sNotes">0</b></div><div>지금 음<b id="sNow">–</b></div></div>
     <div class="rowb" style="margin-top:10px"><button class="btn rec" id="humBtn">● 흥얼거리기</button><button class="btn sm" id="humClear" hidden>지우기</button><button class="btn sm" id="humPlay" hidden>▶ 다듬은 멜로디 듣기</button></div>
-    <div class="lab">내 목소리</div><div class="chips" id="voxCh"></div><div class="hint" id="voxNote"></div>
+    <div class="lab">내 목소리 · 베이스 (남성)</div><div class="hint" id="voxNote"></div>
     <div class="hint" id="humHint">조용한 곳에서 "나—" 나 "라—" 로 또렷이. 8~16초면 충분하다. 폰은 입에서 한 뼘. 끝나면 버튼을 다시 누른다.</div>
     <div class="hint" id="rollKey" hidden>보라 = 흥얼거린 그대로 · 노랑 = 키와 박자에 맞춰 다듬은 탑라인 · 위쪽 글자 = 그 마디 코드</div>
   </div>
@@ -174,8 +174,8 @@ const pc=m=>((Math.round(m)%12)+12)%12;
 const m2f=m=>440*Math.pow(2,(m-69)/12), f2m=f=>12*Math.log2(f/440)+69;
 const mName=m=>NAMES[pc(m)]+(Math.floor(Math.round(m)/12)-1);
 // 목소리 종류: 음정 인식 하한, 편한 음역, 비트에서 비워 둘 대역, 베이스 악기 높이
-const VX={bass:{n:'베이스',lo:40,hi:62,f0:52,carve:190,hp:55,bassTop:40,keys:[4,5,7,9,2]},bari:{n:'바리톤',lo:43,hi:66,f0:62,carve:240,hp:65,bassTop:43,keys:[7,9,2,5,0]},tenor:{n:'테너',lo:48,hi:70,f0:80,carve:330,hp:85,bassTop:45,keys:[0,2,4,7,9]},high:{n:'여성 · 높은 목소리',lo:55,hi:79,f0:120,carve:520,hp:110,bassTop:45,keys:[0,2,4,5,7]}};
-const vx=()=>VX[S.vox]||VX.bass;
+const VX={bass:{n:'베이스 (남성)',lo:40,hi:62,f0:52,carve:190,hp:55,bassTop:40,keys:[4,5,7,9,2]}};
+const vx=()=>VX.bass;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=t=>{ const e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>e.hidden=true,2400); };
 let AC=null; const ac=()=>{ if(AC&&AC.state==='closed') AC=null; AC=AC||new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}); if(AC.state!=='running') AC.resume().catch(()=>{}); return AC; };
@@ -836,11 +836,10 @@ function drawMel(){ const raw=S.notes, ML=getMel(); if(!raw.length){ const {x,W,
   ML.notes.forEach(n=>{ x.fillStyle='#F2B84B'; const xx=X(n.st*sd), w=Math.max(3,X((n.e-n.st)*sd)-2); x.fillRect(xx,Y(n.m+.45),w,Y(n.m-.45)-Y(n.m+.45)); });
   x.fillStyle='#5E5C6C'; for(let k=Math.ceil(lo);k<=hi;k++) if(pc(k)===S.key.root) x.fillText(mName(k),4,Y(k)+5); void M; void top; }
 const chip=(on,attr,label,extra='')=>`<button class="chip ${on?'on':''} ${extra}" ${attr}>${label}</button>`;
-function renderVox(){ const V=vx(); $('voxCh').innerHTML=Object.entries(VX).map(([k,v])=>chip(S.vox===k,`data-vx="${k}"`,v.n)).join('');
+function renderVox(){ const V=vx();
   let t=`${V.n} 편한 음역 ${mName(V.lo)}–${mName(V.hi)}. 이 음역에 맞춰 음정을 잡고, 비트에서 이 대역을 비워 노래가 묻히지 않게 한다.`;
   if(S.notes.length>=3){ const ms=S.notes.map(n=>n.m).sort((a,b)=>a-b), lo=ms[Math.floor(ms.length*.05)], hi=ms[Math.ceil(ms.length*.95)-1]; t=`내 멜로디 음역 ${mName(lo)}–${mName(hi)}. `+(hi>V.hi+1?`${V.n}에겐 위쪽이 높다. 키를 ${hi-V.hi}반음 내리면 편하다.`:lo<V.lo-2?`아래가 꽤 낮다. 키를 ${V.lo-lo}반음 올리면 소리가 더 선다.`:`${V.n} 음역 안이라 편하게 부를 수 있다.`); }
   $('voxNote').textContent=t; }
-$('voxCh').onclick=e=>{ const b=e.target.closest('[data-vx]'); if(!b) return; S.vox=b.dataset.vx; MELC.clear(); save(); render(); };
 function renderKeys(){ const has=S.notes.length>=3; $('keyTxt').textContent=keyName(S.key);
   if(!has){ $('keyLab').textContent='키 고르기'; $('keyNow').textContent=`${NAMES[S.key.root]} ${S.key.minor?'단조 (minor)':'장조 (major)'}`;
     $('keyCards').innerHTML='<div class="chips">'+NAMES.map((n,i)=>chip(i===S.key.root,`data-k="${i},${S.key.minor?1:0}"`,(vx().keys.includes(i)?'♪ ':'')+ENH[i])).join('')+'</div><div class="chips" style="margin-top:6px">'+chip(!S.key.minor,`data-k="${S.key.root},0"`,'장조')+chip(S.key.minor,`data-k="${S.key.root},1"`,'단조')+'</div>';
