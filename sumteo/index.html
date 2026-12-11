@@ -165,6 +165,15 @@ input[type=range]{accent-color:var(--accent);width:160px}
 .toast.on{opacity:1}
 .note{font-size:12.5px;color:var(--faint);margin-top:8px;line-height:1.55}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sit{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.sit button{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;min-height:56px}
+.sit button:hover{border-color:var(--accent)}
+.sit b{display:block;font-size:14.5px}
+.sit span{font-size:12px;color:var(--muted)}
+.safe{background:var(--warm-soft);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.65;color:var(--ink);margin-top:10px}
+.safe b{color:var(--warm)}
+.sheet .tips{margin:6px 0 0;padding-left:18px}
+.sheet .tips li{margin:3px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -185,6 +194,11 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <div class="quick" id="quick"></div>
     </div>
     <div class="card">
+      <h2>지금 내 상태는?</h2>
+      <p class="lead">고르면 그 상황에 맞는 호흡이 바로 열린다.</p>
+      <div class="sit" id="sitQuick"></div>
+    </div>
+    <div class="card">
       <h2>방석에 앉기 전에</h2>
       <p class="lead" style="margin:0">허리는 세우고 어깨는 내린다. 턱은 살짝 당기고 혀끝은 윗니 뒤에 가볍게. 눈은 감거나 1m 앞 바닥에 둔다. 숨을 잘 쉬려고 애쓰지 말고, 지금 쉬는 숨을 먼저 본다. 어지럽거나 숨이 차면 언제든 멈추고 평소 호흡으로 돌아간다.</p>
     </div>
@@ -194,6 +208,9 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <section class="page" id="p-breath">
     <div class="sect">호흡</div>
     <div class="list" id="breathList"></div>
+    <div class="sect">상황별 · 술 · 비염 · 몸 상태</div>
+    <div class="list" id="sitList"></div>
+    <div class="safe"><b>안전 먼저.</b> 호흡은 증상을 덜어 줄 뿐 치료가 아니다. 가슴 통증, 처음 겪는 심한 호흡곤란, 입술이 파래짐, 술 마신 사람이 깨워도 안 일어나거나 숨이 매우 느릴 때는 바로 119.</div>
   </section>
 
   <!-- MEDITATE -->
@@ -324,6 +341,57 @@ const BREATH=[
  {id:'custom', name:'내 호흡 만들기', tag:'직접 설정', pat:'', cycles:10, cyMax:60, custom:true,
   ph:[], how:'들숨·멈춤·날숨·멈춤 초를 직접 정한다. 0초로 두면 그 단계는 건너뛴다.', why:'익숙해지면 숫자를 1씩 늘려 간다. 날숨을 들숨보다 길게 두면 진정, 같게 두면 집중, 들숨이 길면 각성 쪽이다.'},
 ];
+// ---------- content: situations ----------
+const SITU=[
+ {id:'drink', badge:'술', name:'술 마신 뒤 진정', tag:'두근거림 · 어지러움 · 불안', pat:'4 · 6 (멈춤 없음)', cycles:18, cyMax:36,
+  ph:[{k:'in',s:4,t:'들이쉬기',sub:'코로 천천히'},{k:'out',s:6,t:'내쉬기',sub:'입술 오므리고 길게'}],
+  how:'의자나 벽에 기대 상체를 세우고 앉는다. 멈춤 없이 4초 들이쉬고 6초 내쉰다. 숨을 크게 쉬려 하지 말고 속도만 늦춘다. 시작 전에 물 한 컵. 끝나도 바로 눕지 말고 10분 더 앉아 있는다.',
+  why:'술을 마시면 혈관이 넓어지고 심장이 빨리 뛰며 숨이 얕고 빨라진다. 날숨을 길게 하면 심박이 내려가는 반사가 있어서 두근거림과 불안이 가라앉는다. 다만 호흡으로 술이 빨리 깨지는 건 아니다. 알코올의 90% 넘게는 간이 처리하고, 숨으로 나가는 건 몇 %뿐이다. 이 호흡은 "빨리 깨는 법"이 아니라 "덜 힘든 법"이다.',
+  warn:'술 마신 상태에선 숨 참기(4-7-8, 박스)와 빠른 호흡을 하지 않는다. 어지러움이 더 심해진다. 깨워도 잘 안 일어남, 숨이 아주 느리거나 불규칙, 피부가 차고 창백함, 반복 구토는 급성 알코올 중독 신호 → 119.',
+  tips:['술 한 잔에 물 한 잔. 시작 전에 한 컵 먼저','천장이 도는 느낌이 들면 눕지 말고 앉아서, 한 발을 바닥에 단단히 딛고 고정된 한 점을 본다','잘 때는 옆으로 눕는다. 토했을 때 기도가 막히지 않게','혼자 마셨다면 누군가에게 지금 상태를 알려 둔다']},
+ {id:'hang', badge:'술', name:'숙취 아침', tag:'다음 날 · 머리 무겁고 속 안 좋을 때', pat:'5 · 5', cycles:30, cyMax:60,
+  ph:[{k:'in',s:5,t:'들이쉬기',sub:'코로 부드럽게'},{k:'out',s:5,t:'내쉬기',sub:'코로 부드럽게'}],
+  how:'물 한 컵을 먼저 마시고 창문을 연다. 앉아서 코로 5초 들이쉬고 5초 내쉰다. 머리가 지끈거리면 숨을 더 작게. 끝나면 밖에서 10분 천천히 걷는다.',
+  why:'숙취의 원인은 탈수, 깨진 잠, 알코올이 분해되며 생기는 물질(아세트알데히드)이다. 호흡이 이것들을 없애지는 못한다. 대신 분당 6번 안팎의 느린 호흡은 자율신경을 고르게 해서 메스꺼움, 두근거림, 술 마신 다음 날의 막연한 불안을 덜어 준다. 물, 신선한 공기, 가벼운 걷기와 같이 할 때 효과가 크다.',
+  tips:['물이나 이온음료로 수분과 전해질을 채운다','진통제가 필요하면 아세트아미노펜(타이레놀 계열)은 피한다. 술과 겹치면 간에 부담이 크다','커피는 한 잔까지. 더 마시면 탈수가 심해진다','억지로 땀 빼기(사우나·격한 운동)는 탈수를 키운다']},
+ {id:'nausea', badge:'속', name:'울렁거릴 때', tag:'메스꺼움 · 멀미 · 과음 뒤', pat:'4 · 7', cycles:12, cyMax:30,
+  ph:[{k:'in',s:4,t:'들이쉬기',sub:'코로, 시원한 공기를 느끼며'},{k:'out',s:7,t:'내쉬기',sub:'입으로 천천히 길게'}],
+  how:'고개를 세우고 먼 곳(창밖, 수평선)을 본다. 코로 들이쉴 때 차가운 공기가 콧속을 지나는 느낌에만 집중한다. 입으로 천천히 길게 내쉰다. 침을 억지로 삼키지 않는다.',
+  why:'메스꺼움은 위와 뇌가 미주신경으로 주고받는 신호다. 느리고 날숨이 긴 호흡은 이 신경의 "진정" 쪽 신호를 키운다. 멀미 연구에서도 분당 6번 안팎의 느린 호흡이 메스꺼움을 줄였다. 콧속 시원한 공기에 주의를 두면 속에서 주의가 떨어진다.',
+  warn:'피를 토하거나, 심한 복통, 머리를 다친 뒤의 구토는 호흡으로 버틸 일이 아니다 → 병원.',
+  tips:['창문을 열거나 찬 바람을 얼굴에 쐰다','차 안이면 앞을 보고, 휴대폰은 내려놓는다','따뜻한 생강차를 조금씩','토할 것 같으면 참지 말고 화장실 근처에서']},
+ {id:'nose', badge:'코', name:'코 뚫기', tag:'비염 · 코 막혔을 때 · 3분', pat:'참고 · 끄덕 · 코로', cycles:5, cyMax:8,
+  ph:[{k:'out',s:3,t:'가볍게 내쉬기',sub:'평소처럼 작게',v:'내쉬고'},{k:'hold2',s:15,t:'코 잡고 참기',sub:'고개를 천천히 끄덕끄덕. 답답하면 일찍 놓는다',v:'코를 잡고, 끄덕끄덕'},{k:'in',s:3,t:'코로 조용히',sub:'입 다물고 작게. 크게 들이마시지 않는다',v:'코로 조용히'},{k:'rest',s:30,t:'코로 숨쉬기',sub:'입 다물고 작게, 다음 회까지',v:'그대로 코로'}],
+  how:'평소처럼 가볍게 내쉰 뒤 손가락으로 코를 잡는다. 숨을 참은 채 고개를 천천히 위아래로 끄덕인다(제자리걸음도 된다). "숨 쉬고 싶다"가 중간쯤 오면 놓고, 입을 다문 채 코로만 조용히 쉰다. 놓은 직후 크게 들이마시지 않는 게 핵심. 15초가 길면 짧게 해도 된다.',
+  why:'숨을 잠깐 참으면 몸에 이산화탄소가 조금 쌓이는데, 이것이 코 점막의 부기를 가라앉히는 쪽으로 작용한다. 끄덕임은 그 과정을 빨리 한다. 뷰테이코 호흡법의 "코 뚫기 연습"이다. 비염 자체를 고치진 않지만 막힌 코를 잠깐 열어 입으로 숨 쉬는 습관을 끊는 첫걸음이 된다.',
+  warn:'임신 중이거나 심장 질환, 조절 안 되는 고혈압, 뇌전증이 있으면 숨 참기는 하지 않는다. 놓은 뒤 헐떡이게 되면 너무 오래 참은 것이니 시간을 줄인다.',
+  tips:['한쪽만 막혔으면 막힌 쪽을 위로 해서 옆으로 눕는다. 위쪽 콧구멍이 먼저 뚫린다','생리식염수 코 세척은 비염 관리에서 근거가 가장 탄탄한 방법 중 하나','방 습도 40~60%, 베개 커버 자주 빨기','2주 넘게 막히거나 누런 콧물·얼굴 통증이 있으면 이비인후과']},
+ {id:'hum', badge:'코', name:'허밍 호흡', tag:'비염 · 부비동 · 코가 답답할 때', pat:'4 · 8 음—', cycles:10, cyMax:30,
+  ph:[{k:'in',s:4,t:'들이쉬기',sub:'코로 조용히',v:'코로 들이쉬고'},{k:'out',s:8,t:'음—',sub:'입 다물고 낮게 허밍. 콧등과 광대가 울리게',v:'음'}],
+  how:'입을 다물고 코로 들이쉰 뒤, 내쉴 때 꿀벌처럼 "음—" 낮고 길게 허밍한다. 콧등과 광대뼈가 간질간질 울리면 맞다. 검지로 귀를 살짝 막으면 울림이 더 잘 느껴진다. 코가 완전히 막혔으면 "코 뚫기"를 먼저 한다.',
+  why:'허밍을 하면 코 안의 일산화질소(NO)가 조용히 내쉴 때보다 15배 가까이 늘어난다는 연구가 있다. 일산화질소는 부비동(코 옆 빈 공간)의 환기를 돕고 세균·바이러스를 억제한다. 울림 자체가 부비동 안 공기를 흔들어 바꿔 준다. 요가의 브라마리 호흡이고, 발성 연습의 허밍과 같은 동작이라 목소리에도 좋다.',
+  tips:['코 세척 직후에 하면 시원함이 오래 간다','잠들기 전에 하면 진정 효과도 같이 온다']},
+ {id:'light', badge:'코', name:'코로 가볍게 숨쉬기', tag:'비염 · 입벌림 습관 · 매일 5분', pat:'작게 · 느리게', cycles:30, cyMax:60,
+  ph:[{k:'in',s:3,t:'코로 작게',sub:'평소보다 조금 덜'},{k:'out',s:4,t:'툭 놓기',sub:'힘 빼고 코로'},{k:'rest',s:2,t:'쉼',sub:'다음 숨을 기다린다'}],
+  how:'입을 다물고 코로만 쉰다. 들숨을 평소보다 조금 작게, 날숨은 힘 빼고 툭 놓듯. 공기가 "살짝 모자란" 느낌이 드는 정도가 맞다. 숨이 가빠지면 너무 작게 한 것이니 원래대로.',
+  why:'비염이 있으면 입으로 숨 쉬는 습관이 생긴다. 입호흡은 공기를 데우고 걸러 주지 못해 코와 목을 더 예민하게 만든다. 코로 작게 쉬는 연습은 코 호흡을 몸에 익히고 숨을 과하게 쉬는 습관을 줄인다. 비염·천식 환자에게 뷰테이코식 호흡을 가르친 연구에서 증상과 약 사용이 줄었다는 보고가 있다.',
+  tips:['낮에 입이 벌어져 있으면 알아차리고 다문다. 혀는 입천장에','자고 나서 입이 바싹 마르거나 코골이가 심하면 이비인후과 상담']},
+ {id:'hyper', badge:'숨', name:'숨이 가쁠 때', tag:'과호흡 · 공황 · 숨이 안 쉬어지는 느낌', pat:'3 · 6', cycles:12, cyMax:30,
+  ph:[{k:'in',s:3,t:'코로 작게',sub:'더 쉬려 하지 않는다'},{k:'out',s:6,t:'내쉬기',sub:'입술 오므리고 천천히 "후—"'}],
+  how:'한 손은 배, 한 손은 가슴. 숨을 더 쉬려 하지 말고 덜 쉰다. 코로 작게 3초, 입술을 오므리고 6초 천천히. 가슴 손은 가만히, 배 손만 움직이게. 손발이 저려도 천천히 쉬면 몇 분 안에 풀린다.',
+  why:'숨이 부족한 것 같아 빨리 쉬면 오히려 이산화탄소가 너무 빠져나가 손발 저림, 어지러움, 가슴 답답함이 생긴다(과호흡). 해결은 더 쉬는 게 아니라 천천히, 작게 쉬는 것이다. 입술을 오므리면 날숨이 저절로 느려진다.',
+  warn:'종이봉투를 입에 대는 방법은 권하지 않는다. 산소가 부족해질 수 있다. 가슴 통증, 처음 겪는 심한 호흡곤란, 입술이 파래지면 과호흡이 아닐 수 있다 → 119.'},
+ {id:'wake', badge:'깸', name:'졸음 깨기', tag:'공부 중 졸릴 때 · 2분', pat:'4 · 1 · 2', cycles:15, cyMax:25,
+  ph:[{k:'in',s:4,t:'힘차게 들이쉬기',sub:'코로 끝까지'},{k:'hold',s:1,t:'멈춤',sub:''},{k:'out',s:2,t:'훅',sub:'입으로 짧게'}],
+  how:'허리를 세우고 앉는다. 코로 4초 힘차게 끝까지 들이쉬고, 1초 멈췄다가 입으로 "훅" 짧게 내쉰다. 끝나면 일어나서 기지개.',
+  why:'진정 호흡과 반대로 들숨을 날숨보다 길고 힘차게 하면 몸을 깨우는 쪽(교감신경)이 살짝 올라온다. 카페인 대신 쓰는 2분짜리 스위치.',
+  warn:'어지럽거나 손이 저리면 바로 멈추고 평소 호흡으로. 잠들기 2시간 전부터는 하지 않는다.',
+  tips:['끝나고 찬물로 손목과 얼굴을 씻는다','30초 서서 창밖 먼 곳을 본다']},
+ {id:'recover', badge:'운동', name:'운동 뒤 회복', tag:'세트 사이 · 운동 끝', pat:'3 · 6', cycles:10, cyMax:20,
+  ph:[{k:'in',s:3,t:'들이쉬기',sub:'코로'},{k:'out',s:6,t:'내쉬기',sub:'입으로 길게'}],
+  how:'세트가 끝나면 무릎을 손으로 짚고 상체를 살짝 숙인다. 코로 3초 들이쉬고 입으로 6초 길게 내쉰다. 숨이 고르게 돌아오면 다음 세트.',
+  why:'날숨을 길게 하면 심박이 빨리 내려온다. 운동 직후 자세를 비교한 연구에서 손을 머리 위에 올리는 것보다 무릎을 짚고 숙이는 쪽이 심박 회복이 빨랐다. 횡격막이 일하기 편한 자세라서다.'},
+];
 
 // ---------- content: guided (times as fraction of total) ----------
 const GUIDED=[
@@ -417,7 +485,7 @@ function enterPhase(){ const R=RUN; const ph=R.phases[R.pi]; R.pt=0; R.lastSec=-
   if(R.fade){ const seg=Math.min(R.fade.length-1,Math.floor(R.elapsed/R.total*R.fade.length)); const parts=R.fade[seg].split(' / '); if(R.fade[seg]===''){ lbl='침묵'; sub='말 없이 숨만'; } else { lbl=ph.k==='in'?parts[0]:(parts[1]||parts[0]); } }
   $('pLbl').textContent=lbl; $('pSub').textContent=sub;
   if(ph.k==='in'||ph.k==='in2') chimeUp(ph.s); else if(ph.k==='out') chimeDown(ph.s); else ding();
-  const vmap={in:'들이쉬고',in2:'한 번 더',hold:'멈추고',hold2:'멈추고',out:'내쉬고',rest:''}; if(R.prayer) say(lbl); else if(vmap[ph.k]) say(R.nadi?ph.t.replace('으로',''):vmap[ph.k]); }
+  const vmap={in:'들이쉬고',in2:'한 번 더',hold:'멈추고',hold2:'멈추고',out:'내쉬고',rest:''}; if(ph.v&&!R.prayer) say(ph.v); else if(R.prayer) say(lbl); else if(vmap[ph.k]) say(R.nadi?ph.t.replace('으로',''):vmap[ph.k]); }
 function loop(now){ const R=RUN; if(!R||R.ended) return; const dt=Math.min(.25,(now-R.last)/1000); R.last=now; if(R.paused){ requestAnimationFrame(loop); return; }
   if(R.prep>0){ const before=Math.ceil(R.prep); R.prep-=dt; $('pCnt').textContent=Math.max(1,Math.ceil(R.prep)); if(Math.ceil(R.prep)!==before&&R.prep>0) tick(); if(R.prep<=0){ bowl(0,.8); if(R.phases) enterPhase(); else if(R.kind==='timer'){ $('pLbl').textContent='고요히'; $('pCnt').textContent=''; $('pSub').textContent='돌아올 곳은 숨'; } } requestAnimationFrame(loop); return; }
   R.elapsed+=dt; $('sClock').textContent=mmss(R.total-R.elapsed); $('sBar').style.width=Math.min(100,R.elapsed/R.total*100)+'%';
@@ -452,7 +520,7 @@ function openSheet(type,item){ const B=$('sheetBox'); pending={type,item,before:
   else { const m=S.cyc[item.id]||item.def; opts+=`<div class="opt"><label>시간</label><div class="seg" id="mnSeg">${item.mins.map(n=>`<button data-v="${n}" class="${n===m?'on':''}">${n}분</button>`).join('')}</div></div>`; if(item.verses){ const vi=(new Date().getDate())%item.verses.length; opts+=`<div class="opt"><label>말씀</label><select id="vSel" style="flex:1;min-width:0;padding:7px;border-radius:9px;border:1px solid var(--line);background:var(--surface2)">${item.verses.map((v,i)=>`<option value="${i}" ${i===vi?'selected':''}>${esc(v)}</option>`).join('')}</select></div>`; } }
   opts+=`<div class="opt"><label>배경음</label><div class="seg bgSeg">${[['none','없음'],['rain','빗소리'],['wave','파도'],['brown','브라운']].map(([v,t])=>`<button data-v="${v}" class="${(S.bg||'none')===v?'on':''}">${t}</button>`).join('')}</div></div>`;
   opts+=`<div class="opt"><label>지금 마음</label><div class="moods" id="beforeMood"></div></div>`;
-  B.innerHTML=`<h3>${esc(item.name)}</h3>${item.pat?`<div class="pat">${esc(item.pat)}</div>`:`<div class="pat">${esc(item.tag||'')}</div>`}<div class="how">${esc(item.how)}</div><div class="why"><b>왜 효과가 있나</b>${esc(item.why)}</div>${item.warn?`<div class="warn">${esc(item.warn)}</div>`:''}${opts}<button class="btn primary big" id="goBtn">시작</button><div class="note">세션 중에는 화면이 어두워지고 꺼지지 않는다. 폰을 앞에 세워 두거나 엎어 두고 소리만 따라가도 된다.</div>`;
+  B.innerHTML=`<h3>${esc(item.name)}</h3>${item.pat?`<div class="pat">${esc(item.pat)}</div>`:`<div class="pat">${esc(item.tag||'')}</div>`}<div class="how">${esc(item.how)}</div><div class="why"><b>왜 효과가 있나</b>${esc(item.why)}</div>${item.tips?`<div class="why"><b>같이 하면 좋은 것</b><ul class="tips">${item.tips.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul></div>`:''}${item.warn?`<div class="warn">${esc(item.warn)}</div>`:''}${opts}<button class="btn primary big" id="goBtn">시작</button><div class="note">세션 중에는 화면이 어두워지고 꺼지지 않는다. 폰을 앞에 세워 두거나 엎어 두고 소리만 따라가도 된다.</div>`;
   $('sheet').classList.add('on');
   renderMoods('beforeMood',0,v=>pending.before=v);
   B.querySelectorAll('.bgSeg').forEach(sg=>sg.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.bg=b.dataset.v; persist(); syncSegs(); });
@@ -471,8 +539,12 @@ function listItem(it,badge,cls){ return `<button class="item" data-id="${it.id}"
 $('breathList').innerHTML=BREATH.map(b=>listItem(b,b.custom?'+':b.pat.replace(/ · /g,'·').replace(/ /g,''))).join('');
 $('medList').innerHTML=GUIDED.map(g=>listItem(g,g.def+'분')).join('');
 $('prayList').innerHTML=PRAY.map(g=>listItem(g,g.def+'분','w')).join('');
-const ALL=[...BREATH.map(x=>['breath',x]),...GUIDED.map(x=>['guided',x]),...PRAY.map(x=>['pray',x])];
+$('sitList').innerHTML=SITU.map(s=>listItem(s,s.badge,'w')).join('');
+const ALL=[...BREATH.map(x=>['breath',x]),...SITU.map(x=>['breath',x]),...GUIDED.map(x=>['guided',x]),...PRAY.map(x=>['pray',x])];
 const findItem=id=>ALL.find(([,x])=>x.id===id);
+const SQ=[['drink','술 마셨다'],['hang','숙취 아침'],['nausea','속이 울렁인다'],['nose','코가 막혔다'],['hum','코가 답답하다'],['hyper','숨이 가쁘다'],['sigh','긴장된다'],['wake','졸리다'],['478','잠이 안 온다'],['recover','운동 끝']];
+$('sitQuick').innerHTML=SQ.map(([i,a])=>`<button data-id="${i}"><b>${esc(a)}</b><span>${esc(findItem(i)[1].name)}</span></button>`).join('');
+$('sitQuick').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const f=findItem(b.dataset.id); if(f) openSheet(f[0],f[1]); };
 document.querySelectorAll('.list').forEach(l=>l.onclick=e=>{ const b=e.target.closest('.item'); if(!b) return; const f=findItem(b.dataset.id); if(f) openSheet(f[0],f[1]); });
 
 // timer
@@ -513,7 +585,6 @@ renderAll();
 document.addEventListener('dblclick',e=>{ if(!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) e.preventDefault(); },{passive:false});
 })();
 </script>
-
 
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}</script>
 </body>
