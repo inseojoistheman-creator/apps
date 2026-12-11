@@ -211,14 +211,28 @@ const GEN={
   dr:{v:{K:'X------x-x------',S:'----X-------X---',H:'x.x.x.x.x.x.x.x.'},c:{K:'X------x-x------',S:'----X-------X---',H:'xoxoxoxoxoxoxoxo',O:'--------------x-'}}},
  lofi:{kit:'r8',duck:.25,n:'로파이',grp:'발라드 · R&B',d:'먹먹하게 깎은 로즈, 바이닐 잡음, 느슨한 스윙.',bpm:78,range:[62,92],swing:42,ext:1,lofi:1,pg:'jazzy',kick:'punch',bassT:'soft',bass:'long',comp:'ep',ep:[[0,7],[8,3],[12,4]],
   dr:{v:{K:'X-------x-x-----',S:'----X-------X---',H:'x-x-x-x-x-x-x-x-'},c:{K:'X-------x-x---o-',S:'----X-------X---',H:'x-x-x-x-x-x-x-x-'}}},
- citypop:{kit:'linn',duck:.15,riser:1,n:'시티팝',grp:'팝 · 힙합',d:'로즈 커팅, 옥타브 베이스, 경쾌한 16비트. 메이저 세븐스 진행.',bpm:110,range:[94,128],ext:1,pg:'jazzy',kick:'punch',bassT:'pick',bass:'octave',comp:'ep',ep:[[0,2],[3,2],[6,2],[10,2],[14,2]],crash:1,
+ citypop:{kit:'linn',duck:.15,riser:1,n:'시티팝',grp:'팝',d:'로즈 커팅, 옥타브 베이스, 경쾌한 16비트. 메이저 세븐스 진행.',bpm:110,range:[94,128],ext:1,pg:'jazzy',kick:'punch',bassT:'pick',bass:'octave',comp:'ep',ep:[[0,2],[3,2],[6,2],[10,2],[14,2]],crash:1,
   dr:{v:{K:'X-----x-X-------',S:'----X-------X---',H:'x.x.x.x.x.x.x.x.'},c:{K:'X-----x-X-----x-',S:'----X-------X---',H:'oxoxoxoxoxoxoxox',O:'------------x---'}}},
- pop:{kit:'kit8',duck:.45,riser:1,n:'팝',grp:'팝 · 힙합',d:'신스 플럭, 4비트 킥, 클랩. 밝고 단단한 팝.',bpm:112,range:[94,130],pg:'pop',kick:'punch',bassT:'pick',bass:'eighth',comp:'pluck',crash:1,
+ pop:{kit:'kit8',duck:.45,riser:1,n:'팝',grp:'팝',d:'신스 플럭, 4비트 킥, 클랩. 밝고 단단한 팝.',bpm:112,range:[94,130],pg:'pop',kick:'punch',bassT:'pick',bass:'eighth',comp:'pluck',crash:1,
   dr:{v:{K:'X---X---X---X---',H:'--o---o---o---o-'},c:{K:'X---X---X---X---',C:'----X-------X---',H:'--x---x---x---x-',Sh:'.o.o.o.o.o.o.o.o'},fill:{C:'------------x.xX'}}},
- hiphop:{kit:'kit8',duck:.5,n:'멜로딕 힙합',grp:'팝 · 힙합',d:'808 베이스, 하이햇 롤, 하프타임 스네어.',bpm:140,range:[118,170],swing:8,pg:'pop',kick:'808',bassT:'808',bass:'808',comp:'pad',
-  dr:{v:{K:'X----------x----',S:'--------X-------',H:'x-x-x-x-x-x-x-x-'},c:{K:'X----------x--x-',S:'--------X-------',H:'x-x-x-x-x-x-x-x-',roll:1}}},
+ boombap:{kit:'acoustic',dust:1,duck:.15,n:'붐뱁',grp:'힙합',d:'먼지 낀 피아노 찹, 묵직한 킥과 스네어, 16분 스윙. 90년대 뉴욕식 루프 위에서 랩이 박자를 탄다.',bpm:90,range:[78,100],swing:56,ext:1,pg:'boom',kick:'punch',bassT:'soft',bass:'boom',comp:'chop',
+  dr:{v:{K:'X-------x-X-----',S:'----X-------X---',H:'x-x-x-x-x-x-x-x-'},c:{K:'X-x-----x-X---x-',S:'----X-------X--o',H:'x-xox-x-x-xox-x-',O:'--------------x-'},fill:{S:'----------x-x-xX'}}},
+ trap:{kit:'kit8',duck:.3,n:'트랩',grp:'힙합',d:'어두운 벨 멜로디, 길게 끌다 미끄러지는 808, 하이햇 롤과 셋잇단. 스네어는 3박에 한 번(하프타임).',bpm:140,range:[120,165],pg:'trap',kick:'punch',bassT:'808',bass:'808p',comp:'trapBell',crash:1,
+  b8:{v:[[0,7,0],[10,6,0]],c:[[0,6,0],[7,3,0],[10,4,0],[14,2,12,1]]},
+  dr:{v:{K:'X------x--x-----',C:'--------X-------',H:'x-x-x-x-x-x-x-x-',rolls:[[6,3,2,.3,1],[14,4,2,.3,0]]},c:{K:'X------x--x---x-',C:'--------X-------',S:'--------x-------',H:'x-x-x-x-x-x-x-x-',O:'------------x---',rolls:[[3,3,1,.28],[11,3,1,.28,1],[14,6,2,.3,1]]}}},
+ drill:{kit:'kit8',duck:.3,n:'드릴',grp:'힙합',d:'UK·브루클린 드릴. 3·3·2로 튀는 하이햇과 셋잇단, 늦게 떨어지는 스네어, 음을 계속 미끄러뜨리는 808. 단조와 어두운 bII 코드.',bpm:142,range:[130,150],pg:'drill',kick:'punch',bassT:'808',bass:'808p',comp:'drill',
+  b8:{v:[[0,3,0],[3,3,-2,1],[6,4,0,1],[11,2,3],[13,3,0,1]],c:[[0,3,0],[3,2,12,1],[5,3,0,1],[8,3,-2],[11,2,3,1],[13,3,0,1]]},
+  dr:{v:{K:'X---------x-----',S:'--------X-------',H:'x--x--x-x-x--x--',alt:{S:'--------X--x----',H3:'------x-xx-x'}},c:{K:'X-----x---x-----',S:'--------X-------',H:'x--x--x-x-x--x--',H3:'x-xx--------',alt:{S:'---x----X-----x-',K:'X-----x--x------',H3:'------xxxxxx'}}}},
+ ccmhip:{kit:'kit8',duck:.25,riser:1,n:'CCM 힙합',grp:'힙합',d:'밝은 피아노와 콰이어 "우—", 후렴에 스트링. 가사가 잘 들리게 비운 하프타임 트랩 위에 워십 진행 그대로.',bpm:140,range:[120,160],pg:'ccm',kick:'punch',bassT:'808',bass:'808p',comp:'ccmhip',crash:1,
+  b8:{v:[[0,8,0],[10,6,0]],c:[[0,6,0],[7,3,0],[10,6,0]]},
+  dr:{v:{K:'X---------x-----',C:'--------X-------',H:'x---x---x---x---'},c:{K:'X------x--x-----',C:'--------X-------',H:'x-x-x-x-x-x-x-x-',Sh:'..o...o...o...o.',rolls:[[14,4,2,.28,1]]},fill:{C:'------------x.xX'}}},
+ soul:{kit:'acoustic',dust:.5,duck:.2,n:'소울 샘플 (칸예 타입)',grp:'힙합',d:'옛 소울 레코드를 잘라 쓴 듯한 보컬 찹 화음, 피아노, 후렴 스트링. 세게 때리는 붐뱁 드럼과 박수. 가스펠 냄새 나는 진행.',bpm:88,range:[76,100],swing:20,ext:1,pg:'soul',kick:'punch',bassT:'soft',bass:'sync',comp:'soul',crash:1,
+  dr:{v:{K:'X------xX-x-----',S:'----X-------X---',H:'x-x-x-x-x-x-x-x-'},c:{K:'X------xX-x---x-',S:'----X-------X---',C:'----X-------X---',H:'x-x-x-x-x-x-x-x-',Sh:'--x---x---x---x-'},fill:{S:'------------xxXX'}}},
+ hiphop:{kit:'kit8',duck:.35,n:'이모 멜로딕 (주스 월드 타입)',grp:'힙합',d:'딜레이 걸린 클린 기타 아르페지오, 다음 코드로 미끄러지는 긴 808, 하이햇 롤. 슬프고 몽환적인 단조 진행이라 노래하듯 랩하기 좋다.',bpm:160,range:[130,180],pg:'emo',kick:'punch',bassT:'808',bass:'808p',comp:'emo',crash:1,
+  b8:{v:[[0,12,0],[12,4,'n',1]],c:[[0,7,0],[7,5,0],[12,4,'n',1]]},
+  dr:{v:{K:'X---------x-----',C:'--------X-------',H:'x---x---x---x---'},c:{K:'X------x--x-----',C:'--------X-------',H:'x-x-x-x-x-x-x-x-',O:'------x---------',rolls:[[14,4,2,.28,1],[6,3,1,.25,0]]}}},
 };
-const GROUPS=['찬양','발라드 · R&B','팝 · 힙합'];
+const GROUPS=['찬양','발라드 · R&B','팝','힙합'];
 const gen=()=>GEN[S.genre]||GEN.ballad;
 const meter=(G=gen())=>({steps:G.steps||16,bs:G.bs||4});
 
@@ -238,6 +252,16 @@ const PG={
       min:[['i','iv','V','i'],['i','VI','iv','V'],['i','VII','III','V']]},
  jazzy:{maj:[['IVmaj7','iii7','vi7','vi7'],['ii7','V7','Imaj7','vi7'],['Imaj7','vi7','ii7','V7'],['IVmaj7','V7','iii7','vi7'],['vi9','ii9','V9','Imaj7'],['Imaj7','IVmaj7','iii7','vi7']],
       min:[['i9','iv9','VII7','IIImaj7'],['VImaj7','v7','i9','i9'],['iv7','v7','i7','i7'],['i7','VImaj7','iv7','V7']]},
+ trap:{maj:[['vi','IV','I','V'],['I','iii','vi','IV'],['vi','iii','IV','IV'],['vi','V','IV','V']],
+      min:[['i','VI','III','VII'],['i','iv','VI','V'],['i','VI','iv','V'],['i','i','VI','VII'],['i','III','iv','VI']]},
+ drill:{maj:[['vi','IV','vi','V'],['vi','ii','IV','iii'],['vi','V','IV','V']],
+      min:[['i','VI','i','bII'],['i','iv','VI','V'],['i','VI','iv','VII'],['i','bII','i','VI'],['i','v','VI','iv']]},
+ boom:{maj:[['Imaj7','vi7','ii7','V7'],['IVmaj7','iii7','ii7','Imaj7'],['ii9','V9','Imaj7','Imaj7'],['vi7','ii7','IVmaj7','V7']],
+      min:[['i7','i7','iv7','iv7'],['i9','VImaj7','iv7','v7'],['i7','VII7','VImaj7','v7'],['iv7','v7','i7','i7']]},
+ soul:{maj:[['Imaj7','iii7','vi7','IVmaj7'],['IV','V/3','vi','I/5'],['ii7','iii7','IVmaj7','V'],['vi7','V','IVmaj7','iii7'],['I','I7/3','IVmaj7','iv6']],
+      min:[['i','VII','VI','V'],['VImaj7','VII','i','i'],['iv7','VII7','IIImaj7','VImaj7'],['i7','iv7','VII','III']]},
+ emo:{maj:[['vi','IV','I','V'],['I','V','vi','IV'],['IV','V','vi','iii'],['vi','IV','V','V']],
+      min:[['i','VI','III','VII'],['VI','VII','i','v'],['i','VII','VI','VII'],['iv','i','VII','VI'],['i','iv','VI','VII']]},
  pop:{maj:[['I','V','vi','IV'],['vi','IV','I','V'],['I','vi','IV','V'],['IV','I','V','vi'],['I','IV','vi','V'],['I','iii','IV','V'],['ii','V','I','vi'],['I','V','IV','IV']],
       min:[['i','VI','III','VII'],['i','iv','VI','V'],['i','VII','VI','VII'],['i','v','VI','iv'],['VI','VII','i','i'],['i','III','VII','VI'],['iv','i','v','i'],['i','iv','VII','III']]},
 };
@@ -340,7 +364,12 @@ function getMel(level=S.polish){ const M=meter(), sd=60/S.bpm/M.bs, k=[S.notes.l
     res={notes:ns,loop:Math.max(4,Math.ceil(bars/4)*4),sh,bars,sd}; }
   MELC.set(k,res); return res; }
 function fitScore(prog){ const ML=getMel(Math.min(1,S.polish||1)); let hit=0,tot=0; ML.notes.forEach(n=>{ const ch=chordAtStep(n.st,prog), p=(pc(n.m)-ch.root+12)%12, d=n.e-n.st; tot+=d; if(ch.tones.map(t=>t%12).includes(p)) hit+=d; else if(p===2||p===9||p===5) hit+=d*0.4; }); return tot?hit/tot:0; }
-const PGWHY={ccm:['찬양 발라드에서 가장 많이 쓰는 진행. 베이스가 1→7→6→4로 한 음씩 내려가서 가사를 부드럽게 받쳐 준다','단조 워십의 기본. 어둡게 시작해서 III–VII에서 확 열린다'],
+const PGWHY={trap:['트랩에서 가장 많이 쓰는 4코드. vi로 어둡게 시작해 V로 다시 올린다','단조 트랩의 기본. 808 근음이 i→VI→III→VII로 크게 움직여 멜로디를 받쳐 준다'],
+ drill:['장조 키라도 vi에서 시작해 드릴의 어두운 느낌을 낸다','드릴의 상징. i에 머물다 반음 위 bII로 비틀어 긴장을 만든다'],
+ boom:['재즈 세븐스 루프. 붐뱁 샘플에서 흔한 ii–V 움직임','마이너 세븐스 두 코드를 두 마디씩. 랩이 올라탈 자리가 넓다'],
+ soul:['소울 샘플 특유의 따뜻한 메이저 세븐스 진행. 3도와 6도를 거쳐 4도로 내려앉는다','단조 소울 루프. 베이스가 i→VII→VI→V로 한 칸씩 내려간다'],
+ emo:['이모 랩의 기본 4코드. vi에서 시작해 슬픈데 멜로디는 밝게 뜬다','이모 랩 단조 진행. III–VII로 열렸다가 다시 i로 가라앉는다'],
+ ccm:['찬양 발라드에서 가장 많이 쓰는 진행. 베이스가 1→7→6→4로 한 음씩 내려가서 가사를 부드럽게 받쳐 준다','단조 워십의 기본. 어둡게 시작해서 III–VII에서 확 열린다'],
  gospel:['가스펠 찬양의 대표 진행. 4도에서 시작해 한 칸씩 내려오다가 ii–V로 돌아온다','단조 가스펠 기본. 세븐스 코드로 무게를 싣는다'],
  hymn:['찬송가의 정석. 2박마다 화음이 바뀌고 마지막 I/5–V로 마침을 준비한다','단조 찬송가의 정석. V–i 마침이 두 번 나온다'],
  hymn3:['3박자 찬송가의 기본. 으뜸·버금딸림·딸림 화음만으로 단단하다','단조 3박 찬송가의 기본 진행'],
@@ -396,7 +425,7 @@ function loadInst(name){ if(LOADP[name]) return LOADP[name];
 const hasS=n=>!!SB[n]&&(n.startsWith('kit:')?Object.keys(SB[n]).length>0:SB[n].length>0);
 function needs(G=gen()){ const s=new Set(), cp=G.comp; if(G.kit) s.add('kit:'+G.kit);
   if(['pianoArp','pianoBlock','arp68','worship'].includes(cp)) s.add('piano'); if(['pianoArp','pianoBlock','arp68'].includes(cp)){ s.add('violin'); s.add('cello'); }
-  if(cp==='strum'||cp==='worship') s.add('guitar'); if(cp==='hymn') s.add('organ'); if(G.bassT==='soft'||G.bassT==='pick') s.add('bass'); return [...s]; }
+  if(cp==='strum'||cp==='worship'||cp==='emo') s.add('guitar'); if(['chop','soul','ccmhip','drill'].includes(cp)){ s.add('piano'); s.add('violin'); s.add('cello'); } if(cp==='hymn') s.add('organ'); if(G.bassT==='soft'||G.bassT==='pick') s.add('bass'); return [...s]; }
 function ensureS(G,onP){ const L=needs(G); let d=0; return Promise.all(L.map(n=>loadInst(n).then(()=>{ d++; if(onP) onP(d/L.length); }))); }
 // 샘플 한 음: 가장 가까운 녹음을 골라 피치만 옮긴다
 function samp(c,dest,name,m,t,d,v,o){ o=o||{}; const arr=SB[name]; if(!arr||!arr.length) return false; let sm=arr[0]; for(const x of arr) if(Math.abs(x.m-m)<Math.abs(sm.m-m)) sm=x;
@@ -416,11 +445,11 @@ function ksBuf(c,m){ const k=c.sampleRate+':'+m; if(KS.has(k)) return KS.get(k);
   for(let i=0;i<len;i++){ const a=w[p], nb=w[(p+1)%N]; x[i]=a*.7; w[p]=(a+nb)*.5*damp; p=(p+1)%N; } KS.set(k,b); return b; }
 
 function mix(c,dest){ const G=gen(); const m=c.createGain(); m.gain.value=.62;
-  const tone=c.createBiquadFilter(); tone.type='lowpass'; tone.frequency.value=G.lofi?3400:20000;
+  const tone=c.createBiquadFilter(); tone.type='lowpass'; tone.frequency.value=G.lofi?3400:G.dust?(G.dust<1?11000:7500):20000;
   const comp=c.createDynamicsCompressor(); comp.threshold.value=-15; comp.knee.value=8; comp.ratio.value=3; comp.attack.value=.008; comp.release.value=.2;
   const lim=c.createDynamicsCompressor(); lim.threshold.value=-2; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=.002; lim.release.value=.1;
   const hpf=c.createBiquadFilter(); hpf.type='highpass'; hpf.frequency.value=28; const mud=c.createBiquadFilter(); mud.type='peaking'; mud.frequency.value=300; mud.Q.value=.9; mud.gain.value=-2.5;
-  const air=c.createBiquadFilter(); air.type='highshelf'; air.frequency.value=9000; air.gain.value=G.lofi?-6:2.5;
+  const air=c.createBiquadFilter(); air.type='highshelf'; air.frequency.value=9000; air.gain.value=G.lofi?-6:G.dust?0:2.5;
   m.connect(hpf).connect(mud).connect(air).connect(tone).connect(comp).connect(lim).connect(dest||c.destination);
   const rev=c.createConvolver(); rev.buffer=ir(c); const rr=c.createGain(); rr.gain.value=G.wet||1; rev.connect(rr).connect(m);
   const M=meter(G), dl=c.createDelay(2); dl.delayTime.value=Math.min(1.9,3*60/S.bpm/M.bs); const fb=c.createGain(); fb.gain.value=.34; const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2800;
@@ -433,7 +462,7 @@ function mix(c,dest){ const G=gen(); const m=c.createGain(); m.gain.value=.62;
 const VEL={X:1,x:.72,o:.45,'.':.22};
 function drum(c,B,type,t,v,i){ const G=gen(), g=c.createGain(); g.connect(B.drum);
   if(type==='kick'&&B.duckAmt){ const dg=B.duck.gain; dg.setTargetAtTime(1-B.duckAmt,t,.004); dg.setTargetAtTime(1,t+.04,.09); }
-  if(G.kit&&G.kick!=='808'||G.kit&&type!=='kick'){ const lf=G.lofi?{rate:.92}:{};
+  if(G.kit&&G.kick!=='808'||G.kit&&type!=='kick'){ const lf=G.lofi?{rate:.92}:G.dust?{rate:G.dust<1?.96:.9}:{};
     if(type==='kick'&&kitHit(c,B.drum,'kick',t,v*1.15,lf)) return;
     if(type==='snare'&&kitHit(c,B.drum,'snare',jit(t,5),hv(v)*.95,lf)) return;
     if(type==='hat'&&kitHit(c,B.drum,'hihat',jit(t,6),hv(v)*.55,Object.assign({cut:.07,pan:.28},lf))) return;
@@ -456,9 +485,9 @@ function drum(c,B,type,t,v,i){ const G=gen(), g=c.createGain(); g.connect(B.drum
   else if(type==='shaker'){ const n=noise(c,t,.08), bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=6500; bp.Q.value=1.4; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v*.35,t+.012); g.gain.exponentialRampToValueAtTime(.001,t+.07); n.connect(bp).connect(g); }
   else { const oh=type==='ohat', n=noise(c,t,oh?.35:.06), hp=c.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=7000; g.gain.setValueAtTime(v*.42,t); g.gain.exponentialRampToValueAtTime(.001,t+(oh?.3:.045)); n.connect(hp).connect(g); } }
 
-function bassNote(c,B,m,t,d,v,tone){ const f=m2f(m), g=c.createGain(), lp=c.createBiquadFilter(); lp.type='lowpass'; const end=t+d;
+function bassNote(c,B,m,t,d,v,tone,from){ const f=m2f(m), g=c.createGain(), lp=c.createBiquadFilter(); lp.type='lowpass'; const end=t+d;
   if(tone!=='808'&&samp(c,B.bass,'bass',m,t,d,v*1.25,{lp:tone==='pick'?4200:2400,a:.004,rel:.08})){ const o=c.createOscillator(); o.frequency.value=f; const sg=c.createGain(); sg.gain.setValueAtTime(0,t); sg.gain.linearRampToValueAtTime(v*.28,t+.01); sg.gain.setTargetAtTime(0,end,.03); o.connect(sg).connect(B.bass); o.start(t); o.stop(end+.2); return; }
-  if(tone==='808'){ const o=c.createOscillator(); o.type='sine'; lp.frequency.value=900; o.frequency.setValueAtTime(f*1.3,t); o.frequency.exponentialRampToValueAtTime(f,t+.06); const ws=c.createWaveShaper(), cv=new Float32Array(256); for(let i=0;i<256;i++) cv[i]=Math.tanh((i/128-1)*2.2); ws.curve=cv; o.connect(ws).connect(lp); o.start(t); o.stop(end+.15); v*=1.15; }
+  if(tone==='808'){ const o=c.createOscillator(); o.type='sine'; lp.frequency.value=900; if(from!=null){ o.frequency.setValueAtTime(m2f(from),t); o.frequency.setValueAtTime(m2f(from),t+.02); o.frequency.exponentialRampToValueAtTime(f,t+.13); } else { o.frequency.setValueAtTime(f*1.3,t); o.frequency.exponentialRampToValueAtTime(f,t+.06); } const ws=c.createWaveShaper(), cv=new Float32Array(256); for(let i=0;i<256;i++) cv[i]=Math.tanh((i/128-1)*2.2); ws.curve=cv; o.connect(ws).connect(lp); o.start(t); o.stop(end+.15); v*=1.15; }
   else if(tone==='pick'){ const o=c.createOscillator(); o.type='sawtooth'; o.frequency.value=f; lp.frequency.setValueAtTime(1500,t); lp.frequency.setTargetAtTime(380,t+.005,.07); lp.Q.value=2; o.connect(lp); const s=c.createOscillator(); s.frequency.value=f; const sg=c.createGain(); sg.gain.value=.7; s.connect(sg).connect(lp); [o,s].forEach(x=>{ x.start(t); x.stop(end+.15); }); v*=.85; }
   else { const o=c.createOscillator(); o.type='sine'; o.frequency.value=f; lp.frequency.value=520; o.connect(lp); const o2=c.createOscillator(); o2.type='triangle'; o2.frequency.value=f; const g2=c.createGain(); g2.gain.value=.35; o2.connect(g2).connect(lp); [o,o2].forEach(x=>{ x.start(t); x.stop(end+.15); }); }
   g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.008); g.gain.setTargetAtTime(v*.75,t+.01,.3); g.gain.setTargetAtTime(0,end,.04); lp.connect(g).connect(B.bass); }
@@ -506,6 +535,15 @@ function leadNote(c,B,m,t,d,v,from,tone){ const f=m2f(m), out=c.createGain(), en
     const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900; const lg=c.createGain(); lg.gain.value=.25; src.connect(lp).connect(lg).connect(out); v*=.55; a=.07; rel=.16; }
   const g=c.createGain(); out.connect(g).connect(B.lead); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+Math.min(a,d*.5)); if(tone!=='bell') g.gain.setValueAtTime(v,end); else g.gain.setTargetAtTime(v*.35,t+a,.5); g.gain.setTargetAtTime(0,end,rel/3); }
 
+// 보컬 찹·콰이어: 톱니파 두 개를 모음 포먼트로 걸러 사람 목소리처럼
+const VOW={ah:[[750,7,1],[1150,9,.55],[2700,12,.28]],oh:[[500,7,1],[850,8,.45],[2600,12,.15]],oo:[[330,6,1],[780,8,.3],[2400,12,.08]]};
+function vox(c,B,m,t,d,v,bus,vw,a,rel){ const f=m2f(m), src=c.createGain(), out=c.createGain(), end=t+d; a=a||.012; rel=rel||.08;
+  const vib=c.createOscillator(); vib.frequency.value=5; const vg=c.createGain(); vg.gain.value=d>.6?9:0; vib.connect(vg); vib.start(t); vib.stop(end+rel*4);
+  [-6,6].forEach(dt=>{ const o=c.createOscillator(); o.type='sawtooth'; o.frequency.value=f; o.detune.value=dt; vg.connect(o.detune); o.connect(src); o.start(t); o.stop(end+rel*4); });
+  (VOW[vw]||VOW.ah).forEach(([fq,q,gv])=>{ const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=fq*(m>72?1.08:1); bp.Q.value=q; const bg=c.createGain(); bg.gain.value=gv*2.4; src.connect(bp).connect(bg).connect(out); });
+  const g=c.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+Math.min(a,d*.5)); g.gain.setValueAtTime(v,end); g.gain.setTargetAtTime(0,end,rel/3);
+  let o2=g; if(c.createStereoPanner){ const pn=c.createStereoPanner(); pn.pan.value=(m%3-1)*.35; g.connect(pn); o2=pn; } out.connect(g); o2.connect(B[bus||'keys']); }
+const dusty=(c,B,n,t,d,v,lp)=>{ if(!samp(c,B.keys,'piano',n,t,d,v*1.2,{lp:lp||2400,rel:.09,pan:(n-62)/40})) pianoNote(c,B,n,t,d,v*.8); };
 // ---------- 편곡 ----------
 const COMP={
  pianoArp(c,B,x){ x.cs.forEach(({ch,s,l})=>{ const v=voicing(ch,55,74,4), b=bassMidi(ch)+12; pianoNote(c,B,b,x.T(s),l*x.sd,.26); if(x.sec==='c') pianoNote(c,B,b+12,x.T(s),l*x.sd,.14);
@@ -531,9 +569,34 @@ const COMP={
    if(x.G.lofi||x.sec==='c') padNote(c,B,v[v.length-1]+12,x.T(s),l*x.sd,.02,'warm'); }); },
  pluck(c,B,x){ x.cs.forEach(({ch,s,l})=>{ const v=voicing(ch,60,76,3); [2,6,10,14].filter(i=>i<l).forEach(i=>v.forEach(n=>pluckNote(c,B,n,x.T(s+i),x.sd*1.6,.11)));
    if(x.sec==='c') voicing(ch,55,72,3).forEach(n=>padNote(c,B,n,x.T(s),l*x.sd,.05,'pad')); }); },
+ chop(c,B,x){ x.cs.forEach(({ch,s,l})=>{ const v=voicing(ch,55,72,4), hits=x.sec==='c'?[[0,3,.17],[3,2,.11],[7,1,.08],[10,4,.14],[14,2,.09]]:[[0,3,.16],[3,2,.1],[10,4,.13]];
+   hits.filter(([i])=>i<l).forEach(([i,len,vv])=>v.forEach((n,j)=>dusty(c,B,n,x.T(s+i)+j*.004,Math.min(len,l-i)*x.sd,vv)));
+   if(x.sec==='c'){ const top=voicing(ch,67,81,2); [[0,4],[8,3]].filter(([i])=>i<l).forEach(([i,len])=>top.forEach(n=>{ if(!samp(c,B.pad,'violin',n,x.T(s+i),len*x.sd,.05,{a:.01,rel:.12,lp:3800,pan:.3})) padNote(c,B,n,x.T(s+i),len*x.sd,.03,'str'); })); } }); },
+ soul(c,B,x){ x.cs.forEach(({ch,s,l})=>{ const v=voicing(ch,62,79,3), chop=x.sec==='c'?[[0,3,'ah'],[3,3,'oh'],[6,2,'ah'],[8,4,'oh'],[12,2,'ah'],[14,2,'oh']]:[[0,5,'ah'],[6,2,'oh'],[8,6,'oh']];
+   chop.filter(([i])=>i<l).forEach(([i,len,vw])=>v.forEach(n=>vox(c,B,n,x.T(s+i),Math.min(len,l-i)*x.sd*.92,.075,'keys',vw,.008,.05)));
+   voicing(ch,48,64,3).forEach((n,j)=>dusty(c,B,n,x.T(s)+j*.006,Math.min(l,8)*x.sd,.16,3000)); if(l>=16) voicing(ch,52,67,3).forEach(n=>dusty(c,B,n,x.T(s+10),5*x.sd,.08,3000));
+   if(x.sec==='c') voicing(ch,60,79,3).forEach(n=>strNote(c,B,n,x.T(s),l*x.sd,.035)); }); },
+ ccmhip(c,B,x){ x.cs.forEach(({ch,s,l})=>{ const v=voicing(ch,60,79,4), hits=x.sec==='c'?[[0,6,.2],[6,2,.13],[8,6,.18],[14,2,.13]]:[[0,8,.18],[8,8,.14]];
+   hits.filter(([i])=>i<l).forEach(([i,len,vv])=>v.forEach((n,j)=>pianoNote(c,B,n,x.T(s+i)+j*.006,Math.min(len,l-i)*x.sd,vv)));
+   voicing(ch,55,72,3).forEach(n=>vox(c,B,n,x.T(s),l*x.sd,x.sec==='c'?.035:.025,'pad','oo',.35,.6));
+   if(x.sec==='c') voicing(ch,64,84,3).forEach(n=>strNote(c,B,n,x.T(s),l*x.sd,.035)); }); },
+ drill(c,B,x){ x.cs.forEach(({ch,s,l})=>{ const v=voicing(ch,67,84,3).sort((a,b)=>a-b), at=[[0,2],[3,1],[6,0],[10,1],[12,0]];
+   at.filter(([i])=>i<l).forEach(([i,k])=>dusty(c,B,v[k%v.length],x.T(s+i),x.sd*(i===6?4:3),i===0?.22:.16,3400));
+   voicing(ch,45,60,2).forEach(n=>strNote(c,B,n,x.T(s),l*x.sd,.065));
+   if(x.sec==='c') voicing(ch,55,67,3).forEach(n=>vox(c,B,n,x.T(s),l*x.sd,.03,'pad','oo',.3,.5)); }); },
+ trapBell(c,B,x){ x.cs.forEach(({ch,s,l})=>{ const v=voicing(ch,67,84,3).sort((a,b)=>a-b), at=[[0,0],[3,1],[6,2],[8,1],[11,0],[14,2]];
+   at.filter(([i])=>i<l).forEach(([i,k])=>bellNote(c,B,v[k%v.length],x.T(s+i),x.sd*2.5,i===0?.2:.14));
+   voicing(ch,55,70,3).forEach(n=>padNote(c,B,n,x.T(s),l*x.sd,x.sec==='c'?.065:.05,'pad')); }); },
+ emo(c,B,x){ x.cs.forEach(({ch,s,l})=>{ const v=voicing(ch,57,79,4).sort((a,b)=>a-b), seq=[0,1,2,3,2,1,2,3];
+   for(let i=0;i<l;i+=2){ const k=i/2; gtrNote(c,B,v[seq[k%8]%v.length],x.T(s+i),x.sd*5,k%4===0?.27:.19,'pluck'); if(x.sec==='c'&&k%2===0) gtrNote(c,B,v[seq[k%8]%v.length]+12,x.T(s+i)+.012,x.sd*3,.1,'pluck'); }
+   voicing(ch,48,64,3).forEach(n=>padNote(c,B,n,x.T(s),l*x.sd,x.sec==='c'?.055:.04,'warm')); }); },
  pad(c,B,x){ x.cs.forEach(({ch,s,l})=>{ const v=voicing(ch,57,74,3); v.forEach(n=>padNote(c,B,n,x.T(s),l*x.sd,.075,'pad')); if(x.bar%2===0) bellNote(c,B,v[v.length-1]+12,x.T(s+8),x.sd*4,.12); }); },
 };
 function bassPart(c,B,x){ const G=x.G, bn=(m,i,len,v)=>bassNote(c,B,m,x.T(i),len*x.sd,v,G.bassT), sc=scaleOf(S.key);
+  if(G.bass==='808p'){ const pat=(G.b8&&(G.b8[x.sec]||G.b8.v))||[[0,12,0]]; let prev=null; const at=st=>(x.cs.find(z=>st>=z.s&&st<z.s+z.l)||x.cs[0]).ch;
+    pat.forEach(([st,len,iv,sl])=>{ if(st>=x.steps) return; let r=bassMidi(at(st))-12; if(r<28) r+=12; let m;
+      if(iv==='n'){ if(!x.next) return; m=bassMidi(x.next)-12; if(m<28) m+=12; } else m=r+iv; if(iv!=='n'&&iv!==0&&iv!==12&&!sc.includes(pc(m))) m=dia(m,iv>0?-1:1,sc);
+      bassNote(c,B,m,x.T(st),Math.min(len,x.steps-st)*x.sd*.98,(st===0?.72:.6)*.45,'808',sl&&prev!=null&&prev!==m?prev:null); prev=m; }); return; }
   x.cs.forEach(({ch,s,l},ci)=>{ const r=bassMidi(ch), fifth=r+7>47?r-5:r+7, third=r+(ch.min?3:4), lastSpan=ci===x.cs.length-1, nr=x.next?bassMidi(x.next):r;
     switch(G.bass){
      case 'long': bn(r,s,l*.95,.55); if(x.sec==='c'&&l>=16) bn(r,s+10,5,.35); if(lastSpan&&x.bar%4===3&&x.next&&nr!==r) bn(dia(nr,-1,sc),s+l-2,1.8,.4); break;
@@ -543,14 +606,17 @@ function bassPart(c,B,x){ const G=x.G, bn=(m,i,len,v)=>bassNote(c,B,m,x.T(i),len
      case 'sync': [[0,3,r],[6,2,r],[10,4,fifth],[14,2,third]].filter(([i])=>i<l).forEach(([i,len,m])=>bn(m,s+i,len*.9,.5)); break;
      case 'octave': for(let i=0;i<l;i+=2) bn(i%4===2?r+12:r,s+i,1.5,i%4===0?.55:.42); break;
      case 'eighth': for(let i=0;i<l;i+=2) bn(r,s+i,1.7,i%8===0?.55:.42); break;
+     case 'boom': bn(r,s,2.6,.58); if(l>=16){ bn(r,s+7,.9,.38); bn(x.sec==='c'?fifth:r,s+10,3.2,.48); if(x.sec==='c') bn(r+12,s+14,1,.3); } break;
      case '808': bn(r-12,s,Math.max(2,l*.68),.7); if(l>=16) bn(r-12,s+11,3,.6); if(lastSpan&&x.bar%4===3&&l>=16) bn(r-12+(ch.min?3:4),s+14,2,.55); break;
      case 'dotted': bn(r,s,5.5,.5); if(l>=12) bn(x.sec==='c'?fifth:r,s+6,5.5,.42); break;
     } }); }
-function drums(c,B,x){ const G=x.G, p=G.dr[x.sec]||G.dr.v, fill=(x.sec==='c'&&x.bar%8===7&&G.dr.fill)?G.dr.fill:null, map={K:'kick',S:'snare',R:'rim',C:'clap',H:'hat',O:'ohat',Sh:'shaker',T:'tom',CK:'ckick',CS:'cslap'};
+function drums(c,B,x){ const G=x.G, p0=G.dr[x.sec]||G.dr.v, p=(x.bar%2===1&&p0.alt)?Object.assign({},p0,p0.alt):p0, fill=(x.sec==='c'&&x.bar%8===7&&G.dr.fill)?G.dr.fill:null, map={K:'kick',S:'snare',R:'rim',C:'clap',H:'hat',O:'ohat',Sh:'shaker',T:'tom',CK:'ckick',CS:'cslap'};
   Object.keys(map).forEach(k=>{ const a=p[k]||'', f=fill&&fill[k]||''; const n=Math.min(x.steps,Math.max(a.length,f.length)); for(let i=0;i<n;i++){ const ch=f[i]&&f[i]!=='-'?f[i]:a[i]; const v=VEL[ch]; if(v) drum(c,B,map[k],x.T(i),v,i); } });
   if(G.riser&&x.bar%8===3) riser(c,B,x.T(0),x.bl);
   if(G.crash&&x.bar%8===4) drum(c,B,'crash',x.T(0),.5);
-  if(p.roll&&x.bar%2===1) for(let k=0;k<3;k++) drum(c,B,'hat',x.T(13)+k*x.sd/3,.3); }
+  if(p.roll&&x.bar%2===1) for(let k=0;k<3;k++) drum(c,B,'hat',x.T(13)+k*x.sd/3,.3);
+  if(p.H3){ const n=p.H3.length; for(let i=0;i<n;i++){ const v=VEL[p.H3[i]]; if(v) drum(c,B,'hat',x.T(0)+i*x.bl/n,v*.85,i); } }
+  (p.rolls||[]).forEach(([st,n,len,v,par])=>{ if(par!=null&&x.bar%2!==par) return; for(let k=0;k<n;k++) drum(c,B,'hat',x.T(st)+k*len*x.sd/n,v*(.7+.5*k/n)); }); }
 function leadPart(c,B,x){ const ML=getMel(); if(!ML.notes.length) return; const mb=x.bar%ML.loop, a=mb*x.steps, b=a+x.steps, sc=scaleOf(S.key);
   ML.notes.forEach((n,i)=>{ if(n.st<a||n.st>=b) return; const p=ML.notes[i-1], m=n.m+ML.sh; const from=(p&&n.st-p.e<=1.01&&Math.abs(p.m-n.m)<=7&&p.m!==n.m)?p.m+ML.sh:null;
     const t=x.T(n.st-a), d=Math.max(.06,(n.e-n.st)*x.sd*.97); leadNote(c,B,m,t,d,.3,from,S.tone);
@@ -569,7 +635,7 @@ function scheduleBar(c,B,bar,t0,o){ const G=gen(), M=meter(G), sd=60/S.bpm/M.bs,
   if(o.bass) bassPart(c,B,x);
   if(o.keys) (COMP[G.comp]||COMP.pad)(c,B,x);
   if(o.lead) leadPart(c,B,x);
-  if(G.lofi&&o.keys) vinyl(c,B,t0,x.bl); }
+  if((G.lofi||G.dust)&&o.keys) vinyl(c,B,t0,x.bl); }
 const liveOpts=lead=>({drum:!S.mute.drum,bass:!S.mute.bass,keys:!S.mute.keys,lead:lead&&S.lead});
 
 // ---------- 재생 (룩어헤드 스케줄러) ----------
