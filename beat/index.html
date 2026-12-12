@@ -708,12 +708,45 @@ function fadeOut(B){ if(!B) return; try{ const g=B.m.gain, t=AC.currentTime; g.c
 function playFrom(t,lead){ const c=ac(); fadeOut(LIVE); LIVE=mix(c); playing=true; nextBar=0; nextT=t; const B=LIVE;
   const tickS=()=>{ if(!playing||B!==LIVE) return; let g=0; while(nextT<c.currentTime+.35&&g++<8){ try{ scheduleBar(c,B,nextBar,nextT,liveOpts(lead)); }catch(e){ console.error(e); } markPad(nextBar,nextT); nextBar++; nextT+=barLen(); } timer=setTimeout(tickS,60); }; tickS(); render(); }
 let PTOK=0;
-function play(){ unlockOut(); const c=ac(), tok=++PTOK, G=gen();
-  const go=()=>{ if(tok!==PTOK) return; const t0=c.currentTime; playFrom(t0+.08,true);
-    setTimeout(()=>{ if(playing&&AC===c&&c.currentTime-t0<.15){ stop(); try{ c.close(); }catch(e){} AC=null; toast('소리 장치가 멈춰 있어서 다시 연결했다. ▶를 한 번 더 누른다'); } },1200); };
+// 비트는 미리 오디오 파일로 구워서 <audio>로 튼다 → 앱을 내려도(백그라운드) 계속 나오고, 맥 사파리에서도 끊기지 않는다
+let BGA=null, LOOP=null, PADR=0, RFT=0, BUSY=false;
+const loopSig=()=>JSON.stringify([S.genre,S.bpm,S.key,S.prog,S.swing,S.mute,S.lead,S.polish,S.tone,S.harm,S.oct,S.notes.length,S.notes[0]&&S.notes[0].s,rawOk()]);
+function bgEl(){ if(!BGA){ BGA=new Audio(); BGA.loop=true; BGA.preload='auto'; BGA.setAttribute('playsinline',''); BGA.setAttribute('webkit-playsinline',''); } return BGA; }
+function primeEl(){ const a=bgEl(); if(!a.src){ const n=2000, v=new DataView(new ArrayBuffer(44+n*2)), W=(o,x)=>{ for(let i=0;i<x.length;i++) v.setUint8(o+i,x.charCodeAt(i)); };
+    W(0,'RIFF'); v.setUint32(4,36+n*2,true); W(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,8000,true); v.setUint32(28,16000,true); v.setUint16(32,2,true); v.setUint16(34,16,true); W(36,'data'); v.setUint32(40,n*2,true);
+    a.src=URL.createObjectURL(new Blob([v],{type:'audio/wav'})); }
+  return a.play().catch(()=>{}); } // 탭하는 순간 한 번 틀어 둬야 아이폰·사파리가 나중의 재생을 허락한다
+function wavOf(buf){ const n=buf.length, dv=new DataView(new ArrayBuffer(44+n*4)), W=(o,x)=>{ for(let i=0;i<x.length;i++) dv.setUint8(o+i,x.charCodeAt(i)); };
+  W(0,'RIFF'); dv.setUint32(4,36+n*4,true); W(8,'WAVEfmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,2,true); dv.setUint32(24,buf.sampleRate,true); dv.setUint32(28,buf.sampleRate*4,true); dv.setUint16(32,4,true); dv.setUint16(34,16,true); W(36,'data'); dv.setUint32(40,n*4,true);
+  const L=buf.getChannelData(0), R=buf.getChannelData(buf.numberOfChannels>1?1:0); let o=44; for(let i=0;i<n;i++){ dv.setInt16(o,Math.max(-1,Math.min(1,L[i]))*32767,true); dv.setInt16(o+2,Math.max(-1,Math.min(1,R[i]))*32767,true); o+=4; }
+  return new Blob([dv],{type:'audio/wav'}); }
+async function buildLoop(){ const sr=44100, bl=barLen(), ML=(S.notes.length>=3&&S.lead)?getMel():null; let bars=8; if(ML&&ML.notes.length){ bars=ML.loop%8===0?ML.loop:ML.loop*2; bars=Math.min(24,Math.max(8,bars)); }
+  const N=Math.round(bars*bl*sr), P=Math.round(sr*.1), tail=Math.ceil(sr*3.2), oc=new OfflineAudioContext(2,P+N+tail,sr), B=mix(oc,oc.destination), o=liveOpts(true);
+  const jobs=[]; for(let b=0;b<bars;b++) jobs.push([P/sr+b*bl,()=>scheduleBar(oc,B,b,P/sr+b*bl,o)]); feedBars(oc,jobs);
+  const r=await oc.startRendering(), out=oc.createBuffer(2,N,sr);
+  // 끝에 남는 잔향은 앞에, 박자보다 살짝 먼저 나는 소리는 끝에 겹쳐서 이음새 없이 돈다
+  for(let ch=0;ch<2;ch++){ const x=r.getChannelData(ch), y=out.getChannelData(ch); y.set(x.subarray(P,P+N)); for(let i=P+N;i<x.length;i++) y[i-P-N]+=x[i]; for(let i=0;i<P;i++) y[N-P+i]+=x[i]; }
+  normalize(out); return {url:URL.createObjectURL(wavOf(out)),bars,bl,sig:loopSig(),len:N/sr}; }
+function mediaInfo(){ try{ if(!('mediaSession' in navigator)) return; navigator.mediaSession.metadata=new MediaMetadata({title:'탑라인 비트',artist:`${gen().n} · ${keyName(S.key)} · ${S.bpm} BPM`,album:'탑라인',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+  navigator.mediaSession.playbackState='playing';
+  navigator.mediaSession.setActionHandler('play',()=>{ if(BGA&&LOOP){ BGA.play().then(()=>{ playing=true; padLoop(); render(); }).catch(()=>{}); } else play(); });
+  navigator.mediaSession.setActionHandler('pause',()=>stop()); try{ navigator.mediaSession.setActionHandler('stop',()=>stop()); }catch(e){} }catch(e){} }
+function padLoop(){ cancelAnimationFrame(PADR); const f=()=>{ if(!playing||LIVE||!LOOP||!BGA) return; const bar=Math.floor((BGA.currentTime||0)/LOOP.bl); document.querySelectorAll('.pad').forEach((p,i)=>p.classList.toggle('now',i===bar%4)); PADR=requestAnimationFrame(f); }; f(); }
+async function startLoop(L,at){ const a=bgEl(), old=LOOP; LOOP=L; BUSY=true; a.src=L.url; a.loop=true;
+  if(at) await new Promise(r=>{ const h=()=>{ try{ a.currentTime=at%L.len; }catch(e){} r(); }; if(a.readyState>=1) h(); else a.addEventListener('loadedmetadata',h,{once:true}); setTimeout(r,800); });
+  try{ await a.play(); } finally { BUSY=false; } if(old&&old.url!==L.url) setTimeout(()=>URL.revokeObjectURL(old.url),2000); playing=true; mediaInfo(); padLoop(); render(); }
+function play(){ unlockOut(); const tok=++PTOK, G=gen(); primeEl(); fadeOut(LIVE); LIVE=null;
+  const go=async()=>{ if(tok!==PTOK) return; $('playBtn').textContent='비트 준비 중…';
+    try{ const L=await buildLoop(); if(tok!==PTOK){ URL.revokeObjectURL(L.url); return; } await startLoop(L,0); }
+    catch(e){ console.error(e); if(tok!==PTOK) return; playLive(tok); toast('미리 굽기가 안 돼서 실시간으로 튼다. 앱을 내리면 멈출 수 있다'); } };
   if(needs(G).every(hasS)) return go();
   $('playBtn').textContent='악기 불러오는 중…'; ensureS(G,f=>{ if(tok===PTOK&&!playing) $('playBtn').textContent=`악기 불러오는 중… ${Math.round(f*100)}%`; }).then(go); }
-function stop(){ PTOK++; if(SIL&&!curAudio) try{ SIL.pause(); }catch(e){} const was=playing; playing=false; clearTimeout(timer); if(was) fadeOut(LIVE); LIVE=null; document.querySelectorAll('.pad').forEach(p=>p.classList.remove('now')); render(); }
+// 설정이 바뀌면 같은 자리에서 새로 구워 이어 튼다
+function refreshLoop(){ clearTimeout(RFT); RFT=setTimeout(async()=>{ if(!playing||LIVE||!LOOP||BUSY||loopSig()===LOOP.sig) return; const tok=PTOK, pos=(BGA.currentTime||0)/LOOP.bl;
+  try{ const G=gen(); if(!needs(G).every(hasS)) await ensureS(G); const L=await buildLoop(); if(tok!==PTOK||!playing){ URL.revokeObjectURL(L.url); return; } await startLoop(L,(pos%L.bars)*L.bl); }catch(e){ console.error(e); } },350); }
+function playLive(tok){ const c=ac(); const t0=c.currentTime; playFrom(t0+.08,true);
+  setTimeout(()=>{ if(tok===PTOK&&playing&&AC===c&&c.currentTime-t0<.15){ stop(); try{ c.close(); }catch(e){} AC=null; toast('소리 장치가 멈춰 있어서 다시 연결했다. ▶를 한 번 더 누른다'); } },1200); }
+function stop(){ PTOK++; BUSY=false; clearTimeout(RFT); cancelAnimationFrame(PADR); if(BGA) try{ BGA.pause(); }catch(e){} try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; }catch(e){} if(SIL&&!curAudio) try{ SIL.pause(); }catch(e){} const was=playing; playing=false; clearTimeout(timer); if(was) fadeOut(LIVE); LIVE=null; document.querySelectorAll('.pad').forEach(p=>p.classList.remove('now')); render(); }
 function restart(){ if(playing&&!rec){ stop(); play(); } }
 function markPad(bar,t){ const ms=Math.max(0,(t-AC.currentTime)*1000); setTimeout(()=>{ if(!playing) return; document.querySelectorAll('.pad').forEach((p,i)=>p.classList.toggle('now',i===bar%4)); },ms); }
 $('playBtn').onclick=()=>{ if(playing) stop(); else play(); }; $('stopBtn').onclick=stop;
@@ -750,11 +783,15 @@ const idbPut=v=>idbRun('readwrite',s=>s.put(v)), idbGet=id=>idbRun('readonly',s=
 
 // ---------- 5. 내보내기 (M4A) ----------
 function exportBars(){ if(S.xlen==='mel'){ const ML=getMel(); return ML.notes.length?Math.min(64,ML.loop*2):16; } return +S.xlen||16; }
+// 오프라인 굽기: 마디마다 직전에 멈춰서 그 마디만 넣는다. 한꺼번에 다 넣으면 아직 안 울린 음까지 계속 계산해서 몇 배 느려진다
+function feedBars(oc,jobs){ const q=128/oc.sampleRate, seen=new Set(); jobs.sort((a,b)=>a[0]-b[0]);
+  jobs.forEach(([t,fn])=>{ let ts=Math.floor((t-.35)/q)*q; if(ts<=q*2){ fn(); return; } while(seen.has(ts)) ts+=q; seen.add(ts); oc.suspend(ts).then(()=>{ try{ fn(); }catch(e){ console.error(e); } oc.resume(); }); }); }
 async function renderMix(kind,bars){ const sr=44100, G=gen(), bl=barLen(), amen=(G.amen&&S.amen&&kind!=='lead')?2:0, len=(bars+amen)*bl+3.2;
   const oc=new OfflineAudioContext(2,Math.ceil(sr*len),sr), B=mix(oc,oc.destination);
   const o=kind==='lead'?{drum:false,bass:false,keys:false,lead:true}:{drum:!S.mute.drum,bass:!S.mute.bass,keys:!S.mute.keys,lead:kind==='full'};
-  for(let b=0;b<bars;b++) scheduleBar(oc,B,b,.05+b*bl,o);
-  if(amen){ const IV=parseSym(S.key.minor?'iv':'IV'), I=parseSym('I'); scheduleBar(oc,B,bars,.05+bars*bl,{bass:o.bass,keys:o.keys,chords:[IV]}); scheduleBar(oc,B,bars+1,.05+(bars+1)*bl,{bass:o.bass,keys:o.keys,chords:[I],last:true}); }
+  const jobs=[]; for(let b=0;b<bars;b++) jobs.push([.05+b*bl,()=>scheduleBar(oc,B,b,.05+b*bl,o)]);
+  if(amen){ const IV=parseSym(S.key.minor?'iv':'IV'), I=parseSym('I'); jobs.push([.05+bars*bl,()=>scheduleBar(oc,B,bars,.05+bars*bl,{bass:o.bass,keys:o.keys,chords:[IV]})]); jobs.push([.05+(bars+1)*bl,()=>scheduleBar(oc,B,bars+1,.05+(bars+1)*bl,{bass:o.bass,keys:o.keys,chords:[I],last:true})]); }
+  feedBars(oc,jobs);
   return oc.startRendering(); }
 // 내보내기 음량: 피크를 -1dB에 맞춘다
 function normalize(buf){ let pk=0; for(let ch=0;ch<buf.numberOfChannels;ch++){ const x=buf.getChannelData(ch); for(let i=0;i<x.length;i++){ const a=Math.abs(x[i]); if(a>pk) pk=a; } }
@@ -875,6 +912,7 @@ function render(){ const has=S.notes.length>=3, G=gen(), M=meter(G); ['takeCard'
   $('octCh').innerHTML=OPTS.oct.map(([v,l])=>chip(S.oct===v,`data-v="${v}"`,l)).join('');
   const ML=has?getMel():null; $('lenCh').innerHTML=[8,16,32].map(n=>chip(S.xlen===n,`data-l="${n}"`,n+'마디')).join('')+(ML&&ML.notes.length?chip(S.xlen==='mel',`data-l="mel"`,`멜로디 두 바퀴 (${Math.min(64,ML.loop*2)}마디)`):'');
   $('amenCh').innerHTML=G.amen?chip(S.amen,'data-amen="1"','끝에 아멘 종지 붙이기'):'';
+  if(playing&&!LIVE&&LOOP) refreshLoop();
   $('playBtn').textContent=playing?'▶ 재생 중':'▶ 비트 재생'; $('playBtn').classList.toggle('on',playing);
   $('takes').innerHTML=S.takes.map(t=>`<div class="take"><div><b>${esc(t.name)}</b><br><small>${esc(t.d)} · ${keyName(t.key)} · ${t.bpm}bpm · ${esc((GEN[t.genre]||GEN.ballad).n)}</small></div><div></div><div class="acts"><button class="btn sm" data-play="${t.id}">▶ 듣기</button><button class="btn sm" data-stop="1">■</button><button class="btn sm" data-load="${t.id}">설정 불러오기</button><button class="link bad" data-del="${t.id}">지우기</button></div></div>`).join('')||'<div class="hint">아직 남긴 스케치가 없다.</div>'; }
 $('humClear').onclick=()=>{ stop(); S.notes=[]; S.dur=0; save(); render(); };
@@ -892,7 +930,7 @@ function renderKeep(){ const b=$('keepBtn'); b.classList.toggle('on',!!S.keep); 
 $('keepBtn').onclick=()=>{ S.keep=!S.keep; save(); renderKeep(); if(S.keep){ keepOn(); toast('화면이 꺼지지 않는다'); } else { keepOff(); toast('화면 켜두기를 껐다'); } };
 document.addEventListener('pointerdown',()=>{ if(S.keep&&!WL) keepOn(); },{passive:true});
 renderKeep(); keepOn();
-document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(playing&&!rec) stop(); } else { keepOn(); if(AC&&AC.state!=='running'&&AC.state!=='closed') AC.resume().catch(()=>{}); } });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(playing&&LIVE&&!rec) stop(); } else { keepOn(); if(AC&&AC.state!=='running'&&AC.state!=='closed') AC.resume().catch(()=>{}); } });
 let lt=0; document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false}); document.addEventListener('touchend',e=>{ const n=Date.now(); if(n-lt<350&&!e.target.closest('input')){ e.preventDefault(); const b=e.target.closest('button'); if(b) b.click(); } lt=n; },{passive:false});
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.__tl={SB,IG,needs,ensureS,hasS,normalize,S,getMel,renderMix,muxM4A,ascFor,keyRank,parseSym,barChords,render,analyze,GEN};
