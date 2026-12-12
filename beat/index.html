@@ -709,7 +709,7 @@ function playFrom(t,lead){ const c=ac(); fadeOut(LIVE); LIVE=mix(c); playing=tru
   const tickS=()=>{ if(!playing||B!==LIVE) return; let g=0; while(nextT<c.currentTime+.35&&g++<8){ try{ scheduleBar(c,B,nextBar,nextT,liveOpts(lead)); }catch(e){ console.error(e); } markPad(nextBar,nextT); nextBar++; nextT+=barLen(); } timer=setTimeout(tickS,60); }; tickS(); render(); }
 let PTOK=0;
 // 비트는 미리 오디오 파일로 구워서 <audio>로 튼다 → 앱을 내려도(백그라운드) 계속 나오고, 맥 사파리에서도 끊기지 않는다
-let BGA=null, LOOP=null, PADR=0, RFT=0, BUSY=false;
+let BGA=null, LOOP=null, PADR=0, RFT=0, BUSY=false, WA=null; // WA: 화면을 볼 때 쓰는 메모리 루프(끊김 없음), BGA: 앱을 내렸을 때 이어 받는 오디오
 const loopSig=()=>JSON.stringify([S.genre,S.bpm,S.key,S.prog,S.swing,S.mute,S.lead,S.polish,S.tone,S.harm,S.oct,S.notes.length,S.notes[0]&&S.notes[0].s,rawOk()]);
 function bgEl(){ if(!BGA){ BGA=new Audio(); BGA.loop=true; BGA.preload='auto'; BGA.setAttribute('playsinline',''); BGA.setAttribute('webkit-playsinline',''); } return BGA; }
 function primeEl(){ const a=bgEl(); if(!a.src){ const n=2000, v=new DataView(new ArrayBuffer(44+n*2)), W=(o,x)=>{ for(let i=0;i<x.length;i++) v.setUint8(o+i,x.charCodeAt(i)); };
@@ -726,15 +726,23 @@ async function buildLoop(){ const sr=44100, bl=barLen(), ML=(S.notes.length>=3&&
   const r=await oc.startRendering(), out=oc.createBuffer(2,N,sr);
   // 끝에 남는 잔향은 앞에, 박자보다 살짝 먼저 나는 소리는 끝에 겹쳐서 이음새 없이 돈다
   for(let ch=0;ch<2;ch++){ const x=r.getChannelData(ch), y=out.getChannelData(ch); y.set(x.subarray(P,P+N)); for(let i=P+N;i<x.length;i++) y[i-P-N]+=x[i]; for(let i=0;i<P;i++) y[N-P+i]+=x[i]; }
-  normalize(out); return {url:URL.createObjectURL(wavOf(out)),bars,bl,sig:loopSig(),len:N/sr}; }
+  normalize(out); return {buf:out,url:URL.createObjectURL(wavOf(out)),bars,bl,sig:loopSig(),len:N/sr}; }
 function mediaInfo(){ try{ if(!('mediaSession' in navigator)) return; navigator.mediaSession.metadata=new MediaMetadata({title:'탑라인 비트',artist:`${gen().n} · ${keyName(S.key)} · ${S.bpm} BPM`,album:'탑라인',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
   navigator.mediaSession.playbackState='playing';
-  navigator.mediaSession.setActionHandler('play',()=>{ if(BGA&&LOOP){ BGA.play().then(()=>{ playing=true; padLoop(); render(); }).catch(()=>{}); } else play(); });
+  navigator.mediaSession.setActionHandler('play',()=>{ if(BGA&&LOOP){ BGA.muted=!document.hidden; BGA.play().then(()=>{ playing=true; if(!document.hidden) waStart(LOOP,BGA.currentTime||0); padLoop(); render(); }).catch(()=>{}); } else play(); });
   navigator.mediaSession.setActionHandler('pause',()=>stop()); try{ navigator.mediaSession.setActionHandler('stop',()=>stop()); }catch(e){} }catch(e){} }
-function padLoop(){ cancelAnimationFrame(PADR); const f=()=>{ if(!playing||LIVE||!LOOP||!BGA) return; const bar=Math.floor((BGA.currentTime||0)/LOOP.bl); document.querySelectorAll('.pad').forEach((p,i)=>p.classList.toggle('now',i===bar%4)); PADR=requestAnimationFrame(f); }; f(); }
-async function startLoop(L,at){ const a=bgEl(), old=LOOP; LOOP=L; BUSY=true; a.src=L.url; a.loop=true;
+const loopPos=()=>{ if(!LOOP) return 0; if(WA&&AC) return ((AC.currentTime-WA.t0)%LOOP.len+LOOP.len)%LOOP.len; return BGA?(BGA.currentTime||0):0; };
+function waStart(L,at){ waStop(); const c=ac(), src=c.createBufferSource(), g=c.createGain(); src.buffer=L.buf; src.loop=true; src.connect(g).connect(c.destination); const t=c.currentTime+.03;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(1,t+.02); src.start(t,(at||0)%L.len); WA={src,g,t0:t-(at||0)}; }
+function waStop(){ if(!WA) return; const w=WA; WA=null; try{ const t=AC.currentTime; w.g.gain.cancelScheduledValues(t); w.g.gain.setValueAtTime(w.g.gain.value,t); w.g.gain.linearRampToValueAtTime(0,t+.03); w.src.stop(t+.05); }catch(e){} }
+function toBg(){ if(!playing||LIVE||!LOOP||!BGA) return; const p=loopPos(); try{ BGA.currentTime=p; }catch(e){} BGA.muted=false; BGA.play().catch(()=>{}); waStop(); }
+function toFg(){ if(!playing||LIVE||!LOOP||WA) return; const p=BGA?(BGA.currentTime||0):0; waStart(LOOP,p); if(BGA) BGA.muted=true; }
+function padLoop(){ cancelAnimationFrame(PADR); const f=()=>{ if(!playing||LIVE||!LOOP||!BGA) return; const bar=Math.floor(loopPos()/LOOP.bl); document.querySelectorAll('.pad').forEach((p,i)=>p.classList.toggle('now',i===bar%4)); PADR=requestAnimationFrame(f); }; f(); }
+async function startLoop(L,at){ const a=bgEl(), old=LOOP; LOOP=L; BUSY=true; a.muted=!document.hidden; a.src=L.url; a.loop=true;
+  if(!document.hidden) waStart(L,at||0);
   if(at) await new Promise(r=>{ const h=()=>{ try{ a.currentTime=at%L.len; }catch(e){} r(); }; if(a.readyState>=1) h(); else a.addEventListener('loadedmetadata',h,{once:true}); setTimeout(r,800); });
-  try{ await a.play(); } finally { BUSY=false; } if(old&&old.url!==L.url) setTimeout(()=>URL.revokeObjectURL(old.url),2000); playing=true; mediaInfo(); padLoop(); render(); }
+  try{ await a.play(); }catch(e){ if(!WA) throw e; } finally { BUSY=false; } // 소리는 메모리 루프가 낸다. 오디오 요소는 소리 끈 채 같이 돌면서 백그라운드·잠금 화면을 맡는다
+  if(old&&old.url!==L.url) setTimeout(()=>URL.revokeObjectURL(old.url),2000); playing=true; mediaInfo(); padLoop(); render(); }
 function play(){ unlockOut(); const tok=++PTOK, G=gen(); primeEl(); fadeOut(LIVE); LIVE=null;
   const go=async()=>{ if(tok!==PTOK) return; $('playBtn').textContent='비트 준비 중…';
     try{ const L=await buildLoop(); if(tok!==PTOK){ URL.revokeObjectURL(L.url); return; } await startLoop(L,0); }
@@ -742,11 +750,11 @@ function play(){ unlockOut(); const tok=++PTOK, G=gen(); primeEl(); fadeOut(LIVE
   if(needs(G).every(hasS)) return go();
   $('playBtn').textContent='악기 불러오는 중…'; ensureS(G,f=>{ if(tok===PTOK&&!playing) $('playBtn').textContent=`악기 불러오는 중… ${Math.round(f*100)}%`; }).then(go); }
 // 설정이 바뀌면 같은 자리에서 새로 구워 이어 튼다
-function refreshLoop(){ clearTimeout(RFT); RFT=setTimeout(async()=>{ if(!playing||LIVE||!LOOP||BUSY||loopSig()===LOOP.sig) return; const tok=PTOK, pos=(BGA.currentTime||0)/LOOP.bl;
-  try{ const G=gen(); if(!needs(G).every(hasS)) await ensureS(G); const L=await buildLoop(); if(tok!==PTOK||!playing){ URL.revokeObjectURL(L.url); return; } await startLoop(L,(pos%L.bars)*L.bl); }catch(e){ console.error(e); } },350); }
+function refreshLoop(){ clearTimeout(RFT); RFT=setTimeout(async()=>{ if(!playing||LIVE||!LOOP||BUSY||loopSig()===LOOP.sig) return; const tok=PTOK;
+  try{ const G=gen(); if(!needs(G).every(hasS)) await ensureS(G); const L=await buildLoop(); if(tok!==PTOK||!playing){ URL.revokeObjectURL(L.url); return; } const np=loopPos()/LOOP.bl; await startLoop(L,(np%L.bars)*L.bl); }catch(e){ console.error(e); } },350); }
 function playLive(tok){ const c=ac(); const t0=c.currentTime; playFrom(t0+.08,true);
   setTimeout(()=>{ if(tok===PTOK&&playing&&AC===c&&c.currentTime-t0<.15){ stop(); try{ c.close(); }catch(e){} AC=null; toast('소리 장치가 멈춰 있어서 다시 연결했다. ▶를 한 번 더 누른다'); } },1200); }
-function stop(){ PTOK++; BUSY=false; clearTimeout(RFT); cancelAnimationFrame(PADR); if(BGA) try{ BGA.pause(); }catch(e){} try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; }catch(e){} if(SIL&&!curAudio) try{ SIL.pause(); }catch(e){} const was=playing; playing=false; clearTimeout(timer); if(was) fadeOut(LIVE); LIVE=null; document.querySelectorAll('.pad').forEach(p=>p.classList.remove('now')); render(); }
+function stop(){ PTOK++; BUSY=false; clearTimeout(RFT); cancelAnimationFrame(PADR); waStop(); if(BGA) try{ BGA.pause(); }catch(e){} try{ if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; }catch(e){} if(SIL&&!curAudio) try{ SIL.pause(); }catch(e){} const was=playing; playing=false; clearTimeout(timer); if(was) fadeOut(LIVE); LIVE=null; document.querySelectorAll('.pad').forEach(p=>p.classList.remove('now')); render(); }
 function restart(){ if(playing&&!rec){ stop(); play(); } }
 function markPad(bar,t){ const ms=Math.max(0,(t-AC.currentTime)*1000); setTimeout(()=>{ if(!playing) return; document.querySelectorAll('.pad').forEach((p,i)=>p.classList.toggle('now',i===bar%4)); },ms); }
 $('playBtn').onclick=()=>{ if(playing) stop(); else play(); }; $('stopBtn').onclick=stop;
@@ -930,10 +938,10 @@ function renderKeep(){ const b=$('keepBtn'); b.classList.toggle('on',!!S.keep); 
 $('keepBtn').onclick=()=>{ S.keep=!S.keep; save(); renderKeep(); if(S.keep){ keepOn(); toast('화면이 꺼지지 않는다'); } else { keepOff(); toast('화면 켜두기를 껐다'); } };
 document.addEventListener('pointerdown',()=>{ if(S.keep&&!WL) keepOn(); },{passive:true});
 renderKeep(); keepOn();
-document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(playing&&LIVE&&!rec) stop(); } else { keepOn(); if(AC&&AC.state!=='running'&&AC.state!=='closed') AC.resume().catch(()=>{}); } });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(playing&&LIVE&&!rec) stop(); else toBg(); } else { toFg(); keepOn(); if(AC&&AC.state!=='running'&&AC.state!=='closed') AC.resume().catch(()=>{}); } });
 let lt=0; document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false}); document.addEventListener('touchend',e=>{ const n=Date.now(); if(n-lt<350&&!e.target.closest('input')){ e.preventDefault(); const b=e.target.closest('button'); if(b) b.click(); } lt=n; },{passive:false});
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__tl={SB,IG,needs,ensureS,hasS,normalize,S,getMel,renderMix,muxM4A,ascFor,keyRank,parseSym,barChords,render,analyze,GEN};
+window.__tl={get bg(){ return {wa:!!WA,muted:BGA?BGA.muted:null,paused:BGA?BGA.paused:null,pos:+loopPos().toFixed(2)}; },SB,IG,needs,ensureS,hasS,normalize,S,getMel,renderMix,muxM4A,ascFor,keyRank,parseSym,barChords,render,analyze,GEN};
 })();
 </script>
 </body>
