@@ -1398,7 +1398,6 @@ addEventListener('message',e=>{ if(e.origin!==location.origin||!e.data) return; 
 addEventListener('storage',e=>{ if(e.key==='speech-studio-v1'){ VXC=null; if(!playing&&!rec&&!hum) render(); return; } if(e.key!==KEY||!e.newValue||rec||hum) return; try{ const r=JSON.parse(e.newValue), tab=S.tab; mark(); Object.assign(S,r,{tab,solo:null}); if(!GEN[S.genre]) S.genre='ballad'; KRC=null; SEL=-1; idbGet('raw').then(q=>{ if(q&&q.pcm){ RAW=q; RAWC.clear(); render(); } }).catch(()=>{}); render(); }catch(x){} });
 let lt=0; document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false}); document.addEventListener('touchend',e=>{ const n=Date.now(); if(n-lt<350&&!e.target.closest('input,canvas')){ e.preventDefault(); const b=e.target.closest('button'); if(b&&!b.disabled) b.click(); } lt=n; },{passive:false});
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__tl={get bg(){ return {wa:!!WA,muted:BGA?BGA.muted:null,paused:BGA?BGA.paused:null,pos:+loopPos().toFixed(2),live:!!LIVE,playing}; },get RAW(){ return RAW; },get rec(){ return !!rec; },get hum(){ return !!hum; },get LOOP(){ return LOOP; },VIEW,SB,IG,STEM,EAR,needs,ensureS,hasS,normalize,S,getMel,renderMix,renderPlan,plan,renderPart,buildLoop,buildVoice,muxM4A,ascFor,keyRank,parseSym,barChords,fitProg,fitScore,render,analyze,edit,travel,HIST,GEN,EXP,exportKind,songForm,setGenre,tuneCore,partGain,ac,takePcm,latOf,voiceSig,findLate,get recT(){ return rec&&{tb:rec.tb,bl:rec.bl,lat:rec.lat}; }};
 })();
 </script>
 </body>
