@@ -1,28 +1,41 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko" data-t="bal"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#6A4C93"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1A2723"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="목소리">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="mac-1024.png">
+<link rel="icon" type="image/png" href="icon-512.png">
 <title>목소리</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#111}
-#bar{position:fixed;top:0;left:0;right:0;height:48px;display:flex;align-items:stretch;background:#6A4C93;color:#fff;padding-top:env(safe-area-inset-top);box-sizing:content-box;z-index:5}
-#tabs{flex:1;display:flex;overflow-x:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
-#tabs button{flex:1 0 auto;min-width:64px;border:0;background:none;color:#fff;opacity:.65;font:700 14px -apple-system,"Noto Sans KR",sans-serif;padding:0 14px;min-height:44px;cursor:pointer;white-space:nowrap}
-#tabs button.on{opacity:1;box-shadow:inset 0 -3px 0 #fff}
-#op{width:48px;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-size:18px;opacity:.8}
-.fr{position:fixed;top:calc(48px + env(safe-area-inset-top));left:0;right:0;bottom:0;width:100%;height:calc(100% - 48px - env(safe-area-inset-top));border:0;background:#fff;display:none}.fr.on{display:block}
+/* 막대는 지금 열린 앱의 색을 입는다. 두 앱이 한 앱처럼 보이게 */
+:root{--bar:#1A2723;--bg:#121C19;--ink:#F2F6F1;--mut:#A9BBB1;--ln:#2E433B;--lead:#F5BC4F}
+:root[data-t="light"]{--bar:#fff;--bg:#F0F3EE;--ink:#14211C;--mut:#4C5F56;--ln:#D3DDD4;--lead:#8A5A00}
+:root[data-t="top"]{--bar:#1D1826;--bg:#14111B;--ink:#F3EFFA;--mut:#A99FBC;--ln:#352D46;--lead:#F5BC4F}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+button,a{font:600 15px/1 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--mut);background:none;border:0;padding:0;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;white-space:nowrap}
+button:focus-visible,a:focus-visible{outline:2px solid var(--lead);outline-offset:-3px;border-radius:8px}
+#bar{position:fixed;inset:0 0 auto;height:calc(46px + env(safe-area-inset-top));padding:env(safe-area-inset-top) calc(4px + env(safe-area-inset-right)) 0 calc(6px + env(safe-area-inset-left));display:flex;align-items:stretch;background:var(--bar);border-bottom:1px solid var(--ln);z-index:5}
+#tabs{display:flex}#tabs button{position:relative;padding:0 13px;min-width:44px}
+#tabs [aria-selected="true"]{color:var(--ink)}#tabs [aria-selected="true"]::after{content:"";position:absolute;left:13px;right:13px;bottom:-1px;height:3px;border-radius:2px 2px 0 0;background:var(--lead)}
+#rg{margin-left:auto;padding:0 10px;font-weight:400;font-size:13.5px}#rg b{color:var(--ink);font-weight:600;margin-left:4px}
+#op{width:44px;display:grid;place-items:center}#op svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){button:hover,a:hover{color:var(--ink)}}
+iframe{position:fixed;left:0;right:0;top:calc(46px + env(safe-area-inset-top));width:100%;height:calc(100% - 46px - env(safe-area-inset-top));border:0;background:var(--bg);visibility:hidden}iframe.on{visibility:visible}
 </style></head><body>
-<div id="bar"><div id="tabs"></div><a id="op" target="_blank" rel="noopener" aria-label="새 창으로 열기">&#8599;</a></div>
+<header id="bar"><div id="tabs" role="tablist" aria-label="앱 고르기"></div><button id="rg"></button><a id="op" target="_blank" rel="noopener" aria-label="이 앱만 따로 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></header>
 <script>
-const T=[["발성실", "https://inseojoistheman-creator.github.io/balseongsil/"], ["탑라인", "../beat/"]],K='hub-voice';let cur=0;
-const tabs=document.getElementById('tabs');
-T.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x[0];b.onclick=()=>go(i);tabs.appendChild(b)});
-function go(i){cur=i;localStorage.setItem(K,i);[...tabs.children].forEach((b,j)=>b.classList.toggle('on',j===i));
- document.querySelectorAll('.fr').forEach(f=>f.classList.remove('on'));
- let f=document.getElementById('f'+i);if(!f){f=document.createElement('iframe');f.id='f'+i;f.className='fr';f.src=T[i][1];f.allow='microphone; clipboard-write; fullscreen';document.body.appendChild(f)}
- f.classList.add('on');document.getElementById('op').href=T[i][1];document.title=T[i][0];tabs.children[i].scrollIntoView({inline:'center',block:'nearest'})}
-go(Math.min(T.length-1,+(location.hash.slice(1)||localStorage.getItem(K)||0)));
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// 두 앱은 같은 저장 공간을 쓴다. 허브는 탭을 바꾸고, 소리와 마이크를 한쪽만 쓰게 하고, 멜로디를 건네준다
+const T=[{n:'발성실',u:'../../balseongsil/'},{n:'탑라인',u:'../beat/'}], K='hub-voice', $=id=>document.getElementById(id), BAR={bal:'#1A2723',light:'#FFFFFF',top:'#1D1826'}; let cur=-1;
+const mem={get(){ try{ return localStorage.getItem(K); }catch(e){ return null; } },set(v){ try{ localStorage.setItem(K,v); }catch(e){} }};
+const bal=()=>{ try{ return JSON.parse(localStorage.getItem('speech-studio-v1')||'null')||{}; }catch(e){ return {}; } }, tell=(i,m)=>{ const f=$('f'+i); if(f&&f.contentWindow) f.contentWindow.postMessage({hub:m},location.origin); };
+T.forEach((x,i)=>{ const b=document.createElement('button'); b.textContent=x.n; b.setAttribute('role','tab'); b.id='t'+i; b.onclick=()=>go(i); $('tabs').appendChild(b); });
+$('tabs').onkeydown=e=>{ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ go(1-cur); $('t'+cur).focus(); } };
+function dress(){ const s=bal(), t=cur===1?'top':s.theme==='light'?'light':'bal', r=Array.isArray(s.range)&&s.range[0], g=$('rg'); document.documentElement.dataset.t=t; document.querySelector('meta[name=theme-color]').content=BAR[t]; g.textContent=r&&r.lo&&r.hi?'내 음역':'내 음역 재기'; if(r&&r.lo&&r.hi){ const b=document.createElement('b'); b.textContent=r.lo+'–'+r.hi; g.appendChild(b); } }
+function go(i,hash){ i=i===1?1:0; if(cur>=0&&cur!==i) tell(cur,'hide'); cur=i; mem.set(i); T.forEach((x,j)=>{ const b=$('t'+j), f=$('f'+j); b.setAttribute('aria-selected',j===i); b.tabIndex=j===i?0:-1; if(f) f.classList.toggle('on',j===i); });
+  let f=$('f'+i); if(!f){ f=document.createElement('iframe'); f.id='f'+i; f.className='on'; f.title=T[i].n; f.allow='microphone; camera; clipboard-write; fullscreen; screen-wake-lock'; f.src=T[i].u+(hash?'#'+hash:''); document.body.appendChild(f); } else { if(hash) try{ f.contentWindow.location.hash=hash; }catch(e){} tell(i,'show'); }
+  $('op').href=T[i].u; document.title=T[i].n+' | 목소리'; dress(); }
+$('rg').onclick=()=>go(0,'range');
+addEventListener('message',e=>{ if(e.origin!==location.origin||!e.data||e.data.hub!=='go') return; const h=String(e.data.hash||''); go(+e.data.tab,/^[a-z:]{0,24}$/.test(h)?h:''); });
+addEventListener('storage',e=>{ if(e.key==='speech-studio-v1'||e.key===null) dress(); });
+go(+(location.hash.slice(1)||mem.get()||0));
+if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

@@ -1,5 +1,7 @@
-const C='hub-v1';
-self.addEventListener('install',e=>{self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;
-e.respondWith(fetch(r).then(res=>{if(res&&res.ok)caches.open(C).then(c=>c.put(r,res.clone()));return res}).catch(()=>caches.match(r)))});
+// 허브 화면만 맡는다. 발성실과 탑라인은 저마다 자기 저장분을 갖고 있다
+const C='voicehub-2', CORE=['./','./index.html','./manifest.json','./icon-180.png','./icon-512.png'];
+self.addEventListener('install',e=>{ e.waitUntil((async()=>{ const c=await caches.open(C); await Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{}))); await self.skipWaiting(); })()); });
+// 같은 주소에 다른 앱도 산다. 이 허브의 옛 저장분만 지운다
+self.addEventListener('activate',e=>{ e.waitUntil((async()=>{ for(const k of await caches.keys()) if(k.startsWith('voicehub-')&&k!==C) await caches.delete(k); await self.clients.claim(); })()); });
+self.addEventListener('fetch',e=>{ const q=e.request, u=new URL(q.url); if(q.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith(new URL('./',location).pathname)) return;
+  e.respondWith((async()=>{ const c=await caches.open(C), key=q.mode==='navigate'?'./index.html':q, net=fetch(q).then(r=>{ if(r&&r.ok) c.put(key,r.clone()); return r; }); try{ return await Promise.race([net,new Promise((_,n)=>setTimeout(n,3500,'느림'))]); }catch(x){ const h=await c.match(key,{ignoreSearch:true}); if(h){ net.catch(()=>{}); return h; } return net; } })()); });
